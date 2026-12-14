@@ -1,0 +1,56 @@
+/* Uses theme variables so light, dark and high-contrast themes keep 4.5:1 contrast (NFR-USE-004). */
+body {
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  padding: 0 1.25rem 2rem;
+  line-height: 1.5;
+  max-width: 960px;
+}
+h1 { font-size: 1.4em; margin-bottom: 0.25rem; }
+h2 { font-size: 1.15em; margin-top: 1.75rem; border-bottom: 1px solid var(--vscode-panel-border); padding-bottom: 0.25rem; }
+h3 { font-size: 1em; margin: 0 0 0.5rem; }
+.summary, .where, .confidence, .note { color: var(--vscode-descriptionForeground); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 0.3rem 0.6rem; border-bottom: 1px solid var(--vscode-panel-border); vertical-align: top; }
+code, pre { font-family: var(--vscode-editor-font-family); }
+pre.cmd {
+  background: var(--vscode-textCodeBlock-background);
+  padding: 0.5rem 0.75rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0.25rem 0;
+}
+.finding {
+  border: 1px solid var(--vscode-panel-border);
+  border-left-width: 4px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  border-radius: 4px;
+}
+.sev-error { border-left-color: var(--vscode-editorError-foreground); }
+.sev-warning { border-left-color: var(--vscode-editorWarning-foreground); }
+.sev-info { border-left-color: var(--vscode-editorInfo-foreground); }
+.sev-label { font-weight: 600; }
+.evidence { margin: 0.25rem 0 0.5rem; padding-left: 1.25rem; }
+.plan { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px dashed var(--vscode-panel-border); }
+.plan ol { padding-left: 1.25rem; margin: 0.25rem 0; }
+.risk { margin-left: 0.5rem; font-size: 0.85em; color: var(--vscode-descriptionForeground); }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+button {
+  font: inherit;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  border: 1px solid var(--vscode-button-border, transparent);
+  padding: 0.3rem 0.8rem;
+  border-radius: 2px;
+  cursor: pointer;
+}
+button:hover { background: var(--vscode-button-hoverBackground); }
+button.secondary { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
+button.secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+.banner { padding: 0.5rem 0.75rem; border: 1px solid var(--vscode-inputValidation-infoBorder); background: var(--vscode-inputValidation-infoBackground); }
+.ok { font-size: 1.1em; }

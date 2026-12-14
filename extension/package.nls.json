@@ -1,0 +1,14 @@
+{
+  "envlens.checkCurrent": "Check Current File/Notebook",
+  "envlens.scanWorkspace": "Scan Workspace",
+  "envlens.showReport": "Show Report",
+  "envlens.fixAll": "Fix All Safe Issues…",
+  "envlens.createEnvironment": "Create Project Environment…",
+  "envlens.listKernels": "List Kernels",
+  "envlens.pruneKernels": "Prune Stale Kernels…",
+  "envlens.explain": "Explain Finding…",
+  "envlens.copyRedactedReport": "Copy Redacted Report",
+  "envlens.demo": "Preview Demo Report",
+  "envlens.showLogs": "Show Logs",
+  "envlens.restartEngine": "Restart Engine"
+}

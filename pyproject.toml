@@ -1,0 +1,88 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "envlens"
+dynamic = ["version"]
+description = "EnvLens — detect, explain and safely fix Python environment problems for notebooks, scripts and editors."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+authors = [{ name = "EnvLens contributors" }]
+keywords = ["python", "environment", "venv", "jupyter", "kernel", "diagnostics", "pip", "conda", "uv"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: System :: Software Distribution",
+]
+# C-01: zero third-party runtime dependencies.
+dependencies = []
+
+[project.optional-dependencies]
+test = ["hypothesis>=6"]
+dev = ["hypothesis>=6", "mypy>=1.8", "ruff>=0.5", "coverage>=7"]
+
+[project.scripts]
+envlens = "envlens.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/envlens/envlens"
+Issues = "https://github.com/envlens/envlens/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "envlens._version.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+envlens = ["data/*.json", "py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+extend-exclude = ["src/envlens/inspect/probe_script.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "C90", "S603", "S604"]
+# printf-style formatting and Optional[...] are kept deliberately for the 3.8 baseline.
+ignore = ["UP006", "UP007", "UP035", "UP031", "UP045", "UP037", "B009"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/envlens"]
+exclude = ["probe_script\\.py$"]
+
+[[tool.mypy.overrides]]
+# The probe must stay Python 2.7-compatible, so it has no annotations; callers may use it untyped.
+module = ["envlens.inspect", "envlens.inspect.static", "envlens.inspect.probe_script"]
+disallow_untyped_calls = false
+follow_imports = "skip"
+
+[tool.coverage.run]
+branch = true
+source = ["envlens"]
+# The probe runs inside the *target* interpreter (a subprocess), so in-process tracing cannot see it;
+# it is exercised by tests/test_probe.py through real subprocess runs.
+omit = ["*/envlens/inspect/probe_script.py", "*/envlens/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
+[tool.envlens]
+# EnvLens dog-foods itself.
+exclude = ["tests/fixtures/**", "extension/**"]

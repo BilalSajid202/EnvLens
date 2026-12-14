@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: core / ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.8", "3.10", "3.12", "3.13", "3.14"]
+        exclude:
+          - os: macos-latest
+            python: "3.8"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - name: Unit, golden and fault-injection tests (no dependencies)
+        run: python -m unittest discover -s tests -t . -v
+      - name: Docs are up to date
+        run: python scripts/gen_docs.py --check
+      - name: Self-check
+        run: |
+          pip install -e .
+          envlens version
+          envlens demo numpy-abi --no-color
+          envlens rules validate src/envlens/data/rulepack.json
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff mypy coverage
+      - run: ruff check src tests
+      - run: ruff format --check src tests
+      - run: mypy
+      - run: |
+          coverage run -m unittest discover -s tests -t .
+          coverage report
+
+  real-environments:
+    # Real venv / uv / conda environments with injected faults (SRS §10.1).
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: NumPy 2 ABI break is detected (EL201)
+        shell: bash
+        run: |
+          python -m venv /tmp/abi
+          PY=/tmp/abi/bin/python; [ -f "$PY" ] || PY=/tmp/abi/Scripts/python.exe
+          "$PY" -m pip install -q "numpy>=2" "pandas==2.1.4" --only-binary=:all: || true
+          envlens check --python "$PY" --format json > report.json || true
+          python -c "import json,sys; ids={f['id'] for f in json.load(open('report.json'))['findings']}; print(ids); sys.exit(0 if 'EL201' in ids or 'EL210' in ids else 1)"
+      - name: Missing ipykernel (EL102) and phantom venv
+        shell: bash
+        run: |
+          mkdir -p /tmp/nbproj && cd /tmp/nbproj && python -m venv .venv
+          printf '{"cells":[],"metadata":{"kernelspec":{"name":"python3","language":"python"}},"nbformat":4,"nbformat_minor":5}' > a.ipynb
+          envlens check . --format json > r.json || true
+          python -c "import json,sys; ids={f['id'] for f in json.load(open('r.json'))['findings']}; print(ids); sys.exit(0 if 'EL102' in ids else 1)"
+
+  extension:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npx --yes @vscode/vsce package --no-dependencies -o envlens.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: envlens-vsix
+          path: extension/envlens.vsix

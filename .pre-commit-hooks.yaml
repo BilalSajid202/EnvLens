@@ -1,0 +1,8 @@
+- id: envlens
+  name: EnvLens environment and import check
+  description: Scan the project for environment, import and manifest problems.
+  entry: envlens scan --fail-on error --no-color --quiet
+  language: python
+  pass_filenames: false
+  always_run: true
+  types_or: [python, jupyter, toml]

@@ -1,0 +1,481 @@
+{
+  "schema": "envlens.catalog/1",
+  "findings": {
+    "EL001": {
+      "title": "No Python interpreter was found on this computer.",
+      "severity": "error",
+      "explain": "EnvLens could not find any Python it can use. Your code needs a Python installation to run.",
+      "sign": "'python' is not recognized as an internal or external command",
+      "after": "Open a new terminal after installing so the PATH change is picked up.",
+      "long": "Python is the program that runs your .py files and notebook cells. EnvLens looked on your PATH, in the usual install folders and in your project, and found none that can start.\n\nInstall Python from python.org (Windows/macOS) or your package manager (Linux). On Windows, tick 'Add python.exe to PATH' in the installer."
+    },
+    "EL010": {
+      "title": "The Python this environment points to was deleted or moved.",
+      "severity": "error",
+      "explain": "A virtual environment borrows its Python from a base install. That base Python is gone, so the environment cannot start.",
+      "sign": "No Python at 'C:\\...\\python.exe'  /  bad interpreter: No such file or directory",
+      "after": "Select the recreated environment in your editor.",
+      "long": "A virtual environment (venv) is a folder with its own packages. It does not contain a full copy of Python: its pyvenv.cfg file has a 'home' line pointing at the Python it was built from.\n\nIf that Python is uninstalled or upgraded (Homebrew and the Windows installer both do this), the venv breaks. Venvs cannot be repaired in place. Export the package list, delete the folder and create it again."
+    },
+    "EL011": {
+      "title": "This environment was built for a different Python version than it now finds.",
+      "severity": "error",
+      "explain": "The base Python was upgraded after the environment was created. Compiled packages built for the old version will fail to load.",
+      "sign": "ImportError: ... undefined symbol  /  DLL load failed",
+      "after": "Reinstall your packages after recreating the environment.",
+      "long": "pyvenv.cfg records the Python version the environment was made with. The Python that actually starts now reports another minor version (for example 3.11 instead of 3.12). Packages with compiled parts only work with the version they were built for.\n\nRecreate the environment so every package is installed for the current Python."
+    },
+    "EL012": {
+      "title": "This 'python' only opens the Microsoft Store; it is not a real Python.",
+      "severity": "warning",
+      "explain": "Windows ships placeholder 'python.exe' files that open the Store page. They cannot run code.",
+      "sign": "Python was not found; run without arguments to install from the Microsoft Store  (exit code 9009)",
+      "after": "Open a new terminal so PATH changes apply.",
+      "long": "Windows 10 and 11 add 'App Execution Aliases' named python.exe and python3.exe in your WindowsApps folder. When no Store Python is installed, running them only opens the Microsoft Store.\n\nInstall Python, or turn the aliases off in Settings > Apps > Advanced app settings > App execution aliases."
+    },
+    "EL014": {
+      "title": "This virtual environment was moved; venvs cannot be moved safely.",
+      "severity": "warning",
+      "explain": "Scripts inside the environment still point at its old folder. Commands such as pip may run the wrong Python or fail.",
+      "sign": "Fatal error in launcher: Unable to create process using '\"C:\\old\\path\\python.exe\"'",
+      "after": "Use the recreated environment from now on.",
+      "long": "When a venv is created, its own folder path is written into activate scripts and into the launchers in Scripts/ or bin/. Renaming or moving the folder leaves those paths pointing at a place that no longer exists.\n\nRecreate the environment in its new place."
+    },
+    "EL020": {
+      "title": "This Python version is too old or no longer supported.",
+      "severity": "error",
+      "explain": "Most packages have stopped publishing releases for this Python version, and it no longer gets security fixes.",
+      "sign": "ERROR: No matching distribution found for ...",
+      "after": "Select the new interpreter in your editor and reinstall your packages.",
+      "long": "Each Python version gets updates for about five years. After its end-of-life date it gets no fixes, and package authors stop building for it. Old versions also lack language features that current code uses.\n\nInstall a supported Python (3.11 or newer is a good default) and create your environment with it."
+    },
+    "EL040": {
+      "title": "This Python is 32-bit on a 64-bit computer.",
+      "severity": "warning",
+      "explain": "Many data and machine-learning packages only ship 64-bit versions, and 32-bit Python can use only a little memory.",
+      "sign": "ERROR: Could not find a version that satisfies the requirement torch",
+      "after": "Recreate your environment with the 64-bit Python.",
+      "long": "A 32-bit Python can only address about 2-4 GB of memory and can only load 32-bit compiled packages. Packages such as PyTorch and TensorFlow publish 64-bit wheels only.\n\nInstall the 64-bit build (on python.org it is labelled 'Windows installer (64-bit)')."
+    },
+    "EL041": {
+      "title": "This Python runs under emulation for another processor type.",
+      "severity": "warning",
+      "explain": "Your computer translates this Python's instructions (Rosetta or ARM64 emulation). It works, but it is slower and needs packages built for the emulated processor.",
+      "sign": "mach-o file, but is an incompatible architecture (have 'x86_64', need 'arm64')",
+      "after": "Recreate your environment with the native Python.",
+      "long": "Apple Silicon Macs can run Intel (x86_64) programs through Rosetta, and Windows on ARM can emulate x64. If Python runs emulated, every compiled package must also be the emulated type, and mixing them causes load errors.\n\nUse a native build of Python for your processor."
+    },
+    "EL050": {
+      "title": "This is your operating system's Python; install packages in a project venv instead.",
+      "severity": "warning",
+      "explain": "Your OS manages this Python (PEP 668) and pip refuses to change it, because doing so can break system tools.",
+      "sign": "error: externally-managed-environment",
+      "after": "Select the new .venv as your interpreter.",
+      "long": "Linux distributions and Homebrew mark their Python as 'externally managed'. pip then refuses to install into it, to protect programs that the OS depends on.\n\nThe safe route is a project virtual environment: 'python -m venv .venv', then install packages into it. EnvLens never uses --break-system-packages or sudo."
+    },
+    "EL051": {
+      "title": "pip is not installed in this environment.",
+      "severity": "warning",
+      "explain": "pip is the tool that installs packages. Without it you cannot add packages to this Python.",
+      "sign": "No module named pip",
+      "after": "Retry the install you were trying to do.",
+      "long": "Some distributions remove pip and ensurepip from their Python (on Debian/Ubuntu you need the 'python3-venv' package). Python includes 'ensurepip', which installs a bundled pip without network access.\n\nRun the fix command; if ensurepip is also missing, install your distribution's python3-venv / python3-pip package."
+    },
+    "EL052": {
+      "title": "pip is damaged in this environment; repair it before installing anything.",
+      "severity": "error",
+      "explain": "pip's own files are incomplete, usually after an interrupted upgrade. Every install will fail until it is repaired.",
+      "sign": "ModuleNotFoundError: No module named 'pip._internal'",
+      "after": "Retry the install you were trying to do.",
+      "long": "pip is a package like any other. If its upgrade is interrupted (or a file is locked on Windows), it can be left half-installed. 'python -m ensurepip --upgrade' reinstalls a working copy from inside Python itself."
+    },
+    "EL060": {
+      "title": "Two versions of the same package are installed on top of each other.",
+      "severity": "error",
+      "explain": "There are two metadata folders for one package. Python may load files from both, which causes confusing errors.",
+      "sign": "AttributeError: module 'numpy' has no attribute ...",
+      "after": "Re-run EnvLens to confirm only one version is left.",
+      "long": "Each installed package has one '.dist-info' folder. Two folders with the same name usually come from an interrupted upgrade or from mixing installers. The package files can be a mix of both versions.\n\nUninstall the package (repeat until pip says it is not installed), then install it once."
+    },
+    "EL061": {
+      "title": "Packages in your user folder override this environment.",
+      "severity": "warning",
+      "explain": "Python also loads packages from your personal 'user site' folder. Some of them hide the versions installed in this environment.",
+      "sign": "Version shown by 'import x; x.__version__' differs from 'pip list'",
+      "after": "Restart the kernel or program.",
+      "long": "'pip install --user' puts packages in a per-user folder. That folder is searched by the global Python and by environments that allow system site packages. If both places hold a package, the user copy can win.\n\nRemove the duplicates from the user site, or create an isolated venv."
+    },
+    "EL062": {
+      "title": "A global setting forces Python to look in other folders.",
+      "severity": "warning",
+      "explain": "PYTHONPATH or PYTHONHOME is set in your environment. It changes where every Python looks for modules, often to the wrong place.",
+      "sign": "Fatal Python error: init_fs_encoding: failed to get the Python codec  /  wrong module versions",
+      "after": "Open a new terminal and restart your editor so the change applies.",
+      "long": "PYTHONPATH adds folders to every Python's module search. PYTHONHOME tells Python where its own standard library is. Set globally, PYTHONHOME breaks any Python that is not the one it was meant for, and PYTHONPATH mixes packages between environments.\n\nRemove them from your system or user environment variables."
+    },
+    "EL070": {
+      "title": "This environment is in a cloud-synced folder; syncing can corrupt it.",
+      "severity": "warning",
+      "explain": "OneDrive, Dropbox and iCloud sync thousands of small files and may replace them with online-only placeholders. Environments break in odd ways.",
+      "sign": "PermissionError / OSError: [WinError 362] The cloud file provider is not running",
+      "after": "Add the environment folder to your sync program's exclusions.",
+      "long": "A Python environment holds tens of thousands of files that must stay exactly as installed. Sync tools lock files while uploading and may swap them for 'Files On-Demand' placeholders.\n\nKeep environments outside synced folders, or exclude the .venv folder from sync."
+    },
+    "EL071": {
+      "title": "This path is close to the Windows 260-character limit.",
+      "severity": "warning",
+      "explain": "Deep package folders can exceed Windows' old path limit, which makes installs fail part-way.",
+      "sign": "OSError: [Errno 2] No such file or directory (with a very long path)",
+      "after": "Restart the terminal after enabling long paths.",
+      "long": "Windows limits paths to 260 characters unless 'LongPathsEnabled' is turned on. Packages like TensorFlow have very deep folders.\n\nEnable long paths (admin PowerShell: New-ItemProperty -Path HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force) or use a shorter project folder."
+    },
+    "EL072": {
+      "title": "You don't have permission to change this environment.",
+      "severity": "info",
+      "explain": "The package folder is read-only for your user. EnvLens will only offer to create a new environment you own.",
+      "sign": "ERROR: Could not install packages due to an OSError: [Errno 13] Permission denied",
+      "after": "",
+      "long": "System and admin-installed Pythons are often read-only for normal users. Do not use sudo or an admin prompt to install packages there. Create a project venv instead."
+    },
+    "EL101": {
+      "title": "Your notebook is using a different Python than your project.",
+      "severity": "error",
+      "explain": "You installed packages into the project environment, but the notebook kernel runs another Python, so it cannot see them.",
+      "sign": "ModuleNotFoundError: No module named 'pandas'",
+      "after": "Reopen the kernel picker and choose the project environment.",
+      "long": "A kernel is the Python process that runs your notebook cells. Your project has its own environment (for example .venv) with your packages. The notebook is connected to a different Python, so 'pip install' into .venv has no effect on it.\n\nSwitch the kernel to the project environment. If it is not offered, install ipykernel into it first."
+    },
+    "EL102": {
+      "title": "The project environment can't run notebooks yet: ipykernel is missing.",
+      "severity": "error",
+      "explain": "Editors need the 'ipykernel' package inside an environment to use it as a notebook kernel.",
+      "sign": "Running cells with '.venv' requires the ipykernel package.",
+      "after": "Select the environment in the kernel picker.",
+      "long": "ipykernel is the small package that lets Jupyter talk to a Python. Without it, your editor will not list the environment as a kernel, or will ask to install it.\n\nInstall ipykernel into the project environment with the command shown."
+    },
+    "EL103": {
+      "title": "A Jupyter kernel points to a Python that no longer exists.",
+      "severity": "warning",
+      "explain": "This kernel definition (kernelspec) was registered for a Python that was removed. Choosing it will fail to start.",
+      "sign": "Failed to start the Kernel. The system cannot find the file specified.",
+      "after": "Reload the kernel list in your editor.",
+      "long": "'python -m ipykernel install' writes a kernel.json file with the path of the Python to start. When that Python is deleted, the kernel stays in the list but cannot start.\n\nRemove the stale kernelspec."
+    },
+    "EL104": {
+      "title": "A Jupyter kernel's name doesn't match the Python it starts.",
+      "severity": "info",
+      "explain": "The kernel's display name suggests one Python, but its kernel.json starts another. This can make you pick the wrong kernel.",
+      "sign": "Kernel 'Python 3.11' reports sys.version 3.12",
+      "after": "",
+      "long": "Kernel display names are free text. They often go stale when an environment is recreated with another Python. Re-register the kernel from the intended environment with 'python -m ipykernel install --user --name <name>'."
+    },
+    "EL105": {
+      "title": "'!pip install' in this notebook installs into a different Python than the kernel.",
+      "severity": "warning",
+      "explain": "'!pip' runs whatever pip is first on PATH, which is not the kernel's Python here. '%pip' always targets the kernel.",
+      "sign": "Successfully installed ... followed by ModuleNotFoundError in the next cell",
+      "after": "Restart the kernel after installing.",
+      "long": "A line starting with '!' runs a shell command. The shell finds 'pip' on PATH, which may belong to another Python. The '%pip' magic installs into the Python running the kernel. Replace '!pip install' with '%pip install'."
+    },
+    "EL106": {
+      "title": "This kernel starts Python through a wrapper command.",
+      "severity": "info",
+      "explain": "The kernel is launched via a tool like 'conda run' or 'uv run'. EnvLens checked the environment that tool uses.",
+      "sign": "",
+      "after": "",
+      "long": "Some kernelspecs start a launcher (conda, uv, poetry, a shell script) that then starts Python. EnvLens resolves the environment used by known launchers; for unknown launchers it cannot be sure which Python runs."
+    },
+    "EL110": {
+      "title": "The selected interpreter is not your project's environment.",
+      "severity": "error",
+      "explain": "Running or debugging this file uses another Python than the project environment, so packages you installed there are not found.",
+      "sign": "ModuleNotFoundError: No module named 'requests'",
+      "after": "Run the file again.",
+      "long": "Your editor runs .py files with the 'selected interpreter'. Your project has its own environment, but a different Python is selected. Select the project environment (Command Palette: 'Python: Select Interpreter')."
+    },
+    "EL111": {
+      "title": "A debug configuration uses a different or missing Python.",
+      "severity": "warning",
+      "explain": "launch.json sets its own 'python' path, which differs from the interpreter used for Run, or does not exist.",
+      "sign": "The Python path in your debug configuration is invalid.",
+      "after": "Start the debugger again.",
+      "long": "Debug configurations in .vscode/launch.json can override the interpreter with a 'python' field. When it points somewhere else, Run and Debug use different Pythons. Remove the field to follow the selected interpreter, or fix the path."
+    },
+    "EL112": {
+      "title": "Your terminal uses a different Python than the Run button.",
+      "severity": "warning",
+      "explain": "Packages you pip-install in the terminal go into another environment than the one used to run your file.",
+      "sign": "pip says 'Requirement already satisfied' but Run reports ModuleNotFoundError",
+      "after": "Use the command shown, or activate the project environment in the terminal.",
+      "long": "The integrated terminal has its own activated environment (VIRTUAL_ENV or CONDA_PREFIX) or simply the first python on PATH. If it differs from the selected interpreter, terminal installs do not reach the Python that runs your code. Use '\"<python>\" -m pip install ...' with the full path, or activate the project environment."
+    },
+    "EL113": {
+      "title": "This script's '#!' line points to another or missing Python.",
+      "severity": "warning",
+      "explain": "Running the file directly (./script.py) uses the Python in its first line, not your project environment.",
+      "sign": "bad interpreter: No such file or directory",
+      "after": "",
+      "long": "On macOS and Linux, a first line like '#!/usr/bin/python3' decides which Python runs the file when you execute it directly. Use '#!/usr/bin/env python3' with your environment activated, or run it with the environment's python."
+    },
+    "EL180": {
+      "title": "Python or Jupyter extension unavailable — limited context detection.",
+      "severity": "info",
+      "explain": "Without the Python extension, EnvLens cannot see which interpreter your editor selected and uses its own discovery instead.",
+      "sign": "",
+      "after": "",
+      "long": "Install the Python and Jupyter extensions for exact interpreter and kernel detection."
+    },
+    "EL190": {
+      "title": "This kernel was not analysed (non-Python or remote).",
+      "severity": "info",
+      "explain": "EnvLens checks local Python kernels only. Kernels for other languages or on other machines get limited checks.",
+      "sign": "",
+      "after": "",
+      "long": "R, Julia and other kernels are recognised but not checked. Remote kernels (JupyterHub, Colab, a server URL) run on another machine, so EnvLens cannot inspect their packages and offers no local fixes."
+    },
+    "EL250": {
+      "title": "An installed package is missing something it needs.",
+      "severity": "error",
+      "explain": "A package declares a requirement that is not installed, or is installed at an unsupported version.",
+      "sign": "ImportError / pip check: 'x 1.0 has requirement y>=2, but you have y 1.5'",
+      "after": "Re-run EnvLens to confirm.",
+      "long": "Each package lists what it needs (Requires-Dist). If something is missing or the wrong version, the package can fail when you import it or later at run time. Installing the required version usually fixes it."
+    },
+    "EL260": {
+      "title": "A compiled package fails to import in this environment.",
+      "severity": "error",
+      "explain": "Deep mode tried to import this package in a separate process and it failed. Your code will fail the same way.",
+      "sign": "",
+      "after": "Restart the kernel or program.",
+      "long": "Deep mode test-imports compiled packages one by one in an isolated, time-limited process. The error shown is the real one. Common causes are ABI mismatches (built for another NumPy or Python) and missing system libraries."
+    },
+    "EL301": {
+      "title": "This import can't be found in the Python that will run it.",
+      "severity": "error",
+      "explain": "The module is not installed in the target interpreter, so this line will fail when it runs.",
+      "sign": "ModuleNotFoundError: No module named '...'",
+      "after": "Run the code again (restart the kernel for notebooks).",
+      "long": "Python looks for modules in the environment that runs your code. This one is not there. Install the package that provides it into that exact environment — EnvLens shows the command with the full interpreter path so it cannot go to the wrong place."
+    },
+    "EL302": {
+      "title": "This package is imported but not declared as a dependency.",
+      "severity": "warning",
+      "explain": "It works on this machine, but anyone installing your project from its manifest will not get it.",
+      "sign": "Works locally, fails in CI or on a colleague's machine with ModuleNotFoundError",
+      "after": "",
+      "long": "Your project lists its dependencies in pyproject.toml, requirements.txt or similar. This import's package is missing from those lists, so a fresh install will not include it. Add it to your manifest."
+    },
+    "EL303": {
+      "title": "This standard-library module isn't available in this Python version.",
+      "severity": "error",
+      "explain": "The module was added to (or removed from) Python in another version than the one that will run this code.",
+      "sign": "ModuleNotFoundError: No module named 'tomllib'",
+      "after": "",
+      "long": "The standard library changes between versions: tomllib arrived in 3.11, and modules such as distutils and imp were removed in 3.12. Use a matching Python version or a backport package (for example 'tomli' for tomllib)."
+    },
+    "EL304": {
+      "title": "A file in your project hides a real module with the same name.",
+      "severity": "error",
+      "explain": "Python looks in your project folder first, so your file is imported instead of the real module.",
+      "sign": "AttributeError: partially initialized module 'random' has no attribute 'randint' (most likely due to a circular import)",
+      "after": "Delete any leftover __pycache__ folder after renaming.",
+      "long": "When you run a script, its folder is searched before the standard library and installed packages. A file named random.py, numpy.py or email/ shadows the real module everywhere in your project. Rename your file."
+    },
+    "EL305": {
+      "title": "A declared dependency is not installed in this environment.",
+      "severity": "error",
+      "explain": "Your manifest requires this package, but the interpreter that runs your code does not have it.",
+      "sign": "ModuleNotFoundError at import time",
+      "after": "",
+      "long": "The project says it needs this package, but it is not installed where your code runs. Install the project's dependencies into the environment (for example 'uv sync', 'poetry install' or '-m pip install -r requirements.txt')."
+    },
+    "EL306": {
+      "title": "A declared dependency is never imported.",
+      "severity": "info",
+      "explain": "Nothing in the scanned code imports this package. It may be unused, or used only by tools or plugins.",
+      "sign": "",
+      "after": "",
+      "long": "This is advice only and is off by default. Packages used only from the command line, as plugins or via entry points are expected here."
+    },
+    "EL320": {
+      "title": "An installed package version doesn't match what your project declares.",
+      "severity": "error",
+      "explain": "Your manifest asks for one version range, but another version is installed.",
+      "sign": "Behaviour differs from documentation; AttributeError on newer APIs",
+      "after": "Restart the kernel or program.",
+      "long": "Version specifiers like 'pandas>=2.2' say which releases your code supports. The installed version is outside that range, so features may be missing or behave differently."
+    },
+    "EL321": {
+      "title": "Your project needs a different Python version than this one.",
+      "severity": "error",
+      "explain": "The project's 'requires-python' does not allow the Python that will run it.",
+      "sign": "ERROR: Package 'x' requires a different Python: 3.10.12 not in '>=3.11'",
+      "after": "Select the new interpreter.",
+      "long": "requires-python in pyproject.toml states which Python versions your project supports. Create the environment with a Python inside that range."
+    },
+    "EL322": {
+      "title": "Installed packages have drifted from your lock file.",
+      "severity": "warning",
+      "explain": "The lock file pins exact versions, but the environment has different ones — usually after ad-hoc pip installs.",
+      "sign": "Works on one machine, different behaviour on another",
+      "after": "",
+      "long": "uv.lock and poetry.lock record exact versions so every machine is identical. Installing with plain pip bypasses the lock. Re-sync with the project manager rather than with pip."
+    },
+    "EL330": {
+      "title": "pip was used inside this conda environment.",
+      "severity": "info",
+      "explain": "Mixing pip and conda in one environment can install two copies of shared libraries. Prefer conda packages when they exist.",
+      "sign": "",
+      "after": "",
+      "long": "conda manages compiled libraries (BLAS, CUDA, OpenSSL) that pip does not know about. pip installs are fine for packages conda does not offer; install them last, after all conda packages."
+    },
+    "EL331": {
+      "title": "Conda packages need the environment activated on Windows.",
+      "severity": "warning",
+      "explain": "On Windows, conda keeps DLLs in a folder that is only on PATH when the environment is activated.",
+      "sign": "ImportError: DLL load failed while importing _multiarray_umath",
+      "after": "Restart the kernel or terminal.",
+      "long": "Conda puts shared libraries in <env>\\Library\\bin. Activation adds that folder to PATH. Running the env's python.exe without activation can fail to load compiled packages. Select the conda env in your editor (which activates it) or use 'conda run -p <env> python ...'."
+    },
+    "EL390": {
+      "title": "This file has a syntax error, so its imports were not checked.",
+      "severity": "info",
+      "explain": "EnvLens reads files without running them. This file could not be parsed.",
+      "sign": "SyntaxError",
+      "after": "",
+      "long": "Fix the syntax error and EnvLens will check this file's imports again."
+    },
+    "EL391": {
+      "title": "Large project: only part of it was checked.",
+      "severity": "warning",
+      "explain": "The project has more files than the configured limit, so results are partial.",
+      "sign": "",
+      "after": "",
+      "long": "Raise 'max_files' in your EnvLens config, or exclude folders you do not need checked."
+    },
+    "EL392": {
+      "title": "A requirements file includes itself in a loop.",
+      "severity": "warning",
+      "explain": "'-r' or '-c' lines form a cycle or go deeper than 10 levels. The loop was cut.",
+      "sign": "",
+      "after": "",
+      "long": "Requirements files can include others with '-r file.txt'. EnvLens follows at most 10 levels and stops at cycles."
+    },
+    "EL393": {
+      "title": "A project manifest could not be read.",
+      "severity": "warning",
+      "explain": "The file is malformed, so it was skipped. Other checks continue without it.",
+      "sign": "",
+      "after": "",
+      "long": "Fix the reported position in the file. Until then, EnvLens cannot compare its dependencies with what is installed."
+    },
+    "EL394": {
+      "title": "EnvLens configuration has a problem.",
+      "severity": "warning",
+      "explain": "An unknown key or invalid value was found in the configuration. It was ignored.",
+      "sign": "",
+      "after": "",
+      "long": "See the EnvLens configuration documentation for supported keys: select, ignore, severity_overrides, fail_on, exclude, extra_paths, import_map, rules, deep, deep_packages, timeout, project_env, manager, max_files."
+    },
+    "EL395": {
+      "title": "This file could not be analysed.",
+      "severity": "info",
+      "explain": "The file is damaged, too large or not valid text, so it was skipped.",
+      "sign": "",
+      "after": "",
+      "long": "EnvLens skips .py files over 2 MB, notebooks over 50 MB and files that are not valid JSON or text."
+    },
+    "EL396": {
+      "title": "Dynamic import found; it was not checked.",
+      "severity": "info",
+      "explain": "Modules loaded by name at run time cannot be checked without running the code.",
+      "sign": "",
+      "after": "",
+      "long": "importlib.import_module('x') and __import__('x') are listed for information. Plugin loaders often use them on purpose."
+    },
+    "EL901": {
+      "title": "EnvLens couldn't start this Python.",
+      "severity": "error",
+      "explain": "Starting the interpreter failed, so EnvLens read its files instead (static mode).",
+      "sign": "",
+      "after": "",
+      "long": "EnvLens runs a tiny read-only script inside each Python to learn about it. That script could not start. Results come from reading files only."
+    },
+    "EL902": {
+      "title": "Python didn't respond in time.",
+      "severity": "error",
+      "explain": "The interpreter took too long to start (antivirus scans, network drives or a broken sitecustomize). EnvLens used static mode.",
+      "sign": "",
+      "after": "",
+      "long": "Raise the limit with --timeout or the envlens.engine.timeoutSeconds setting if the machine is slow."
+    },
+    "EL903": {
+      "title": "Python crashed while starting.",
+      "severity": "error",
+      "explain": "The interpreter exited abnormally, often because a system library is missing. EnvLens used static mode.",
+      "sign": "",
+      "after": "",
+      "long": "Exit codes like 0xC0000135 mean a required DLL is missing; negative codes on Linux/macOS mean a signal (for example a segfault)."
+    },
+    "EL904": {
+      "title": "A running program is using this Python; stop it before changing packages.",
+      "severity": "warning",
+      "explain": "On Windows, files in use cannot be replaced, so upgrades fail or leave packages half-installed.",
+      "sign": "[WinError 5] Access is denied / [WinError 32] The process cannot access the file",
+      "after": "",
+      "long": "Shut down notebook kernels, debug sessions and terminals that use this interpreter, then continue."
+    },
+    "EL905": {
+      "title": "Some output from Python was not valid UTF-8.",
+      "severity": "info",
+      "explain": "A few characters were replaced while reading the interpreter's output. Results are otherwise complete.",
+      "sign": "",
+      "after": "",
+      "long": "This usually comes from non-UTF-8 file names on Windows code pages."
+    },
+    "EL906": {
+      "title": "Python's answer to EnvLens was unreadable.",
+      "severity": "error",
+      "explain": "The probe's output was not valid JSON or was too large. EnvLens used static mode.",
+      "sign": "",
+      "after": "",
+      "long": "Something in the interpreter's startup prints extra text (for example a sitecustomize.py). Static mode results are still shown."
+    },
+    "EL910": {
+      "title": "Package information for an installed package is damaged.",
+      "severity": "warning",
+      "explain": "A package's metadata files could not be read. Reinstall that package.",
+      "sign": "",
+      "after": "",
+      "long": "The METADATA or RECORD file is missing or corrupt, so EnvLens cannot tell its version. Reinstalling the package rewrites them."
+    },
+    "EL920": {
+      "title": "A rule in a rule pack is invalid and was skipped.",
+      "severity": "warning",
+      "explain": "The rule failed validation. Other rules still run.",
+      "sign": "",
+      "after": "",
+      "long": "Run 'envlens rules validate FILE' for the exact field that is wrong."
+    },
+    "EL921": {
+      "title": "A rule pack needs a newer EnvLens.",
+      "severity": "warning",
+      "explain": "The rule file uses a schema this version doesn't understand, so the bundled rules were used.",
+      "sign": "",
+      "after": "",
+      "long": "Upgrade EnvLens or use a rule file written for this version."
+    },
+    "EL930": {"title": "A fix step failed.", "severity": "error", "explain": "The command did not succeed. EnvLens stopped and did not run later steps.", "sign": "", "after": "", "long": "Read the error lines shown. The undo command restores the previous package versions."},
+    "EL931": {"title": "The fix was cancelled.", "severity": "warning", "explain": "You stopped the fix. Steps already completed stay applied.", "sign": "", "after": "", "long": "Use the undo command shown to return to the previous state."},
+    "EL932": {"title": "A fix precondition failed; nothing was changed.", "severity": "warning", "explain": "EnvLens checked the environment before changing it and found a reason to stop.", "sign": "", "after": "", "long": ""},
+    "EL933": {"title": "The fix failed because of missing permissions.", "severity": "error", "explain": "Your user cannot write to this environment.", "sign": "", "after": "", "long": "Do not retry with sudo or as administrator. Create a project environment you own."},
+    "EL934": {"title": "The fix failed because a file was in use.", "severity": "error", "explain": "A running program held a file open, so it could not be replaced.", "sign": "", "after": "", "long": "Stop kernels, debuggers and terminals using this Python, then run the undo command and retry."},
+    "EL935": {"title": "The disk is full.", "severity": "error", "explain": "The fix stopped because there is no free space.", "sign": "", "after": "", "long": "Free some space, then run the undo command shown before retrying."},
+    "EL936": {"title": "Couldn't reach the package index.", "severity": "error", "explain": "The network, a proxy or a private index did not answer.", "sign": "", "after": "", "long": "Check your connection, proxy and PIP_INDEX_URL settings, then retry."},
+    "EL937": {"title": "These packages can't be installed together.", "severity": "error", "explain": "The installer found no set of versions that satisfies every requirement.", "sign": "", "after": "", "long": "Try the alternative fix, or loosen a pinned version."},
+    "EL938": {"title": "No ready-made version exists for this Python or platform.", "severity": "error", "explain": "The installer tried to build the package from source and failed.", "sign": "", "after": "", "long": "Use a Python version that the package publishes wheels for, or install it with conda."},
+    "EL939": {"title": "Another EnvLens fix is running in this environment.", "severity": "error", "explain": "Only one fix can change an environment at a time.", "sign": "", "after": "", "long": "Wait for the other fix to finish. A stale lock older than 10 minutes is cleared automatically."},
+    "EL940": {"title": "Can't save a backup, so fixes are disabled.", "severity": "warning", "explain": "EnvLens's state folder is not writable. A snapshot is required before any change.", "sign": "", "after": "", "long": "Make the state folder writable, or set ENVLENS_STATE_DIR to a writable folder."},
+    "EL999": {"title": "EnvLens hit an internal error.", "severity": "error", "explain": "This is a bug in EnvLens, not in your environment.", "sign": "", "after": "", "long": "Please report it with the redacted support bundle from 'envlens report --redact'."}
+  }
+}

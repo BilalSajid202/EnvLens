@@ -1,0 +1,316 @@
+{
+  "schema": "envlens.rulepack/2",
+  "version": "2026.12.1",
+  "description": "Bundled EnvLens rules (FR-RULE-002).",
+  "import_map": {
+    "cv2": "opencv-python",
+    "sklearn": "scikit-learn",
+    "PIL": "Pillow",
+    "yaml": "PyYAML",
+    "bs4": "beautifulsoup4",
+    "dotenv": "python-dotenv",
+    "jwt": "PyJWT",
+    "Crypto": "pycryptodome",
+    "Cryptodome": "pycryptodomex",
+    "skimage": "scikit-image",
+    "docx": "python-docx",
+    "pptx": "python-pptx",
+    "attr": "attrs",
+    "dateutil": "python-dateutil",
+    "serial": "pyserial",
+    "usb": "pyusb",
+    "magic": "python-magic",
+    "gi": "PyGObject",
+    "MySQLdb": "mysqlclient",
+    "fitz": "PyMuPDF",
+    "wx": "wxPython",
+    "OpenGL": "PyOpenGL",
+    "win32api": "pywin32",
+    "win32con": "pywin32",
+    "win32com": "pywin32",
+    "pythoncom": "pywin32",
+    "pywintypes": "pywin32",
+    "git": "GitPython",
+    "telegram": "python-telegram-bot",
+    "jose": "python-jose",
+    "multipart": "python-multipart",
+    "slugify": "python-slugify",
+    "Bio": "biopython",
+    "igraph": "python-igraph",
+    "sentry_sdk": "sentry-sdk",
+    "faiss": "faiss-cpu",
+    "lxml": "lxml",
+    "zmq": "pyzmq",
+    "OpenSSL": "pyOpenSSL",
+    "nacl": "PyNaCl",
+    "google.protobuf": "protobuf",
+    "pkg_resources": "setuptools",
+    "setuptools": "setuptools",
+    "markdown": "Markdown",
+    "jinja2": "Jinja2",
+    "flask": "Flask",
+    "tensorflow": "tensorflow",
+    "torch": "torch",
+    "IPython": "ipython",
+    "ipykernel": "ipykernel",
+    "sklearn_pandas": "sklearn-pandas",
+    "speech_recognition": "SpeechRecognition",
+    "pydub": "pydub",
+    "folium": "folium",
+    "kafka": "kafka-python",
+    "ldap": "python-ldap",
+    "Levenshtein": "Levenshtein",
+    "mpl_toolkits": "matplotlib",
+    "tkcalendar": "tkcalendar",
+    "websocket": "websocket-client",
+    "socketio": "python-socketio",
+    "engineio": "python-engineio",
+    "pymysql": "PyMySQL",
+    "psycopg2": "psycopg2-binary",
+    "osgeo": "GDAL",
+    "shapely": "shapely",
+    "pygame": "pygame",
+    "discord": "discord.py",
+    "dns": "dnspython",
+    "editdistance": "editdistance",
+    "umap": "umap-learn",
+    "hdbscan": "hdbscan",
+    "xgboost": "xgboost",
+    "lightgbm": "lightgbm",
+    "catboost": "catboost"
+  },
+  "rules": [
+    {
+      "id": "EL201",
+      "title": "Your pandas was built for NumPy 1, but NumPy 2 is installed.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"packages": {"numpy": ">=2", "pandas": "<2.2.2"}},
+      "explain": "NumPy 2 changed its binary interface. pandas releases before 2.2.2 were compiled against NumPy 1 and fail to import.",
+      "sign": "ValueError: numpy.dtype size changed, may indicate binary incompatibility. Expected 96 from C header, got 88 from PyObject",
+      "deep_sign": ["numpy.dtype size changed", "compiled using NumPy 1.x", "_ARRAY_API not found"],
+      "deep_module": "pandas",
+      "fix": [
+        {"label": "Upgrade pandas to a NumPy 2 compatible release", "action": "install", "packages": ["pandas>=2.2.2"]},
+        {"label": "Keep pandas and go back to NumPy 1", "action": "install", "packages": ["numpy<2"], "when": "you cannot upgrade pandas yet"}
+      ],
+      "references": ["https://numpy.org/devdocs/numpy_2_0_migration_guide.html"],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL202",
+      "title": "Your matplotlib was built for NumPy 1, but NumPy 2 is installed.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"packages": {"numpy": ">=2", "matplotlib": "<3.8.4"}},
+      "explain": "matplotlib releases before 3.8.4 contain compiled parts built for NumPy 1. They fail to import with NumPy 2.",
+      "sign": "A module that was compiled using NumPy 1.x cannot be run in NumPy 2.0.0",
+      "deep_sign": ["compiled using NumPy 1.x", "_ARRAY_API not found"],
+      "deep_module": "matplotlib",
+      "fix": [
+        {"label": "Upgrade matplotlib", "action": "install", "packages": ["matplotlib>=3.8.4"]},
+        {"label": "Go back to NumPy 1", "action": "install", "packages": ["numpy<2"]}
+      ],
+      "references": ["https://numpy.org/devdocs/numpy_2_0_migration_guide.html"],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL203",
+      "title": "Your scikit-learn was built for NumPy 1, but NumPy 2 is installed.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"packages": {"numpy": ">=2", "scikit-learn": "<1.4.2"}},
+      "explain": "scikit-learn releases before 1.4.2 were compiled against NumPy 1 and fail to import with NumPy 2.",
+      "sign": "ImportError: numpy.core.multiarray failed to import",
+      "deep_sign": ["compiled using NumPy 1.x", "multiarray failed to import"],
+      "deep_module": "sklearn",
+      "fix": [
+        {"label": "Upgrade scikit-learn", "action": "install", "packages": ["scikit-learn>=1.4.2"]},
+        {"label": "Go back to NumPy 1", "action": "install", "packages": ["numpy<2"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL204",
+      "title": "Your SciPy was built for NumPy 1, but NumPy 2 is installed.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"packages": {"numpy": ">=2", "scipy": "<1.13"}},
+      "explain": "SciPy releases before 1.13 were compiled against NumPy 1 and fail to import with NumPy 2.",
+      "sign": "ImportError: numpy.core.multiarray failed to import",
+      "deep_sign": ["compiled using NumPy 1.x", "multiarray failed to import"],
+      "deep_module": "scipy",
+      "fix": [
+        {"label": "Upgrade SciPy", "action": "install", "packages": ["scipy>=1.13"]},
+        {"label": "Go back to NumPy 1", "action": "install", "packages": ["numpy<2"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL205",
+      "title": "Your numba doesn't support the installed NumPy 2.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"packages": {"numpy": ">=2", "numba": "<0.60"}},
+      "explain": "numba checks the NumPy version at import time. Releases before 0.60 refuse to load with NumPy 2.",
+      "sign": "ImportError: Numba needs NumPy 1.x or less",
+      "fix": [
+        {"label": "Upgrade numba", "action": "install", "packages": ["numba>=0.60"]},
+        {"label": "Go back to NumPy 1", "action": "install", "packages": ["numpy<2"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL206",
+      "title": "Your PyTorch was built for NumPy 1, but NumPy 2 is installed.",
+      "severity": "warning",
+      "confidence": "likely",
+      "applies_when": {"packages": {"numpy": ">=2", "torch": "<2.3"}},
+      "explain": "PyTorch releases before 2.3 were built against NumPy 1. NumPy interop (tensor.numpy(), DataLoader) fails or warns.",
+      "sign": "A module that was compiled using NumPy 1.x cannot be run in NumPy 2.0.0",
+      "deep_sign": ["compiled using NumPy 1.x"],
+      "deep_module": "torch",
+      "fix": [
+        {"label": "Go back to NumPy 1", "action": "install", "packages": ["numpy<2"]},
+        {"label": "Upgrade PyTorch", "action": "install", "packages": ["torch>=2.3"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL207",
+      "title": "Your TensorFlow doesn't support the installed NumPy 2.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"packages": {"numpy": ">=2", "tensorflow": "<2.18"}},
+      "explain": "TensorFlow releases before 2.18 require NumPy 1 and fail to import with NumPy 2.",
+      "sign": "AttributeError: _ARRAY_API not found",
+      "deep_sign": ["_ARRAY_API not found", "compiled using NumPy 1.x"],
+      "deep_module": "tensorflow",
+      "fix": [
+        {"label": "Go back to NumPy 1", "action": "install", "packages": ["numpy<2"]},
+        {"label": "Upgrade TensorFlow", "action": "install", "packages": ["tensorflow>=2.18"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL208",
+      "title": "Your OpenCV was built for NumPy 1, but NumPy 2 is installed.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"any_package": {"opencv-python": "<4.10", "opencv-python-headless": "<4.10", "opencv-contrib-python": "<4.10"}, "packages": {"numpy": ">=2"}},
+      "explain": "OpenCV wheels before 4.10 were compiled against NumPy 1 and fail to import with NumPy 2.",
+      "sign": "AttributeError: _ARRAY_API not found  /  ImportError: numpy.core.multiarray failed to import",
+      "deep_sign": ["_ARRAY_API not found", "multiarray failed to import"],
+      "deep_module": "cv2",
+      "fix": [
+        {"label": "Upgrade OpenCV", "action": "install", "packages": ["opencv-python>=4.10"]},
+        {"label": "Go back to NumPy 1", "action": "install", "packages": ["numpy<2"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL210",
+      "title": "This NumPy version has no ready-made build for Python 3.12+.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"python": ">=3.12", "packages": {"numpy": "<1.26"}},
+      "explain": "NumPy added Python 3.12 support in 1.26. Older versions only install by compiling from source, which usually fails.",
+      "sign": "ModuleNotFoundError: No module named 'distutils'  /  Failed building wheel for numpy",
+      "fix": [
+        {"label": "Upgrade NumPy", "action": "install", "packages": ["numpy>=1.26"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL211",
+      "title": "This pandas version doesn't support Python 3.12+.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"python": ">=3.12", "packages": {"pandas": "<2.1.1"}},
+      "explain": "pandas added Python 3.12 support in 2.1.1. Older versions are not built for it.",
+      "sign": "Failed building wheel for pandas",
+      "fix": [
+        {"label": "Upgrade pandas", "action": "install", "packages": ["pandas>=2.1.1"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL212",
+      "title": "This NumPy version doesn't support Python 3.13+.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"python": ">=3.13", "packages": {"numpy": "<2.1"}},
+      "explain": "NumPy added Python 3.13 support in 2.1.0. Older versions are not built for it.",
+      "sign": "Failed building wheel for numpy",
+      "fix": [
+        {"label": "Upgrade NumPy", "action": "install", "packages": ["numpy>=2.1"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL213",
+      "title": "This pandas version doesn't support Python 3.13+.",
+      "severity": "error",
+      "confidence": "likely",
+      "applies_when": {"python": ">=3.13", "packages": {"pandas": "<2.2.3"}},
+      "explain": "pandas added Python 3.13 support in 2.2.3. Older versions are not built for it.",
+      "sign": "Failed building wheel for pandas",
+      "fix": [
+        {"label": "Upgrade pandas", "action": "install", "packages": ["pandas>=2.2.3"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL220",
+      "title": "Your ipykernel is too old for the installed jupyter_client.",
+      "severity": "warning",
+      "confidence": "possible",
+      "applies_when": {"packages": {"jupyter-client": ">=8", "ipykernel": "<6"}},
+      "explain": "jupyter_client 8 removed APIs that ipykernel 5 uses. Kernels may fail to start or hang.",
+      "sign": "Kernel died / AttributeError: 'Session' object has no attribute ...",
+      "fix": [
+        {"label": "Upgrade ipykernel", "action": "install", "packages": ["ipykernel>=6"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    },
+    {
+      "id": "EL221",
+      "title": "Your pyzmq is too old for this jupyter_client.",
+      "severity": "warning",
+      "confidence": "possible",
+      "applies_when": {"packages": {"jupyter-client": ">=8", "pyzmq": "<23"}},
+      "explain": "jupyter_client 8 needs pyzmq 23 or newer. Older pyzmq can make the kernel fail to connect.",
+      "sign": "Kernel connection timed out",
+      "fix": [
+        {"label": "Upgrade pyzmq", "action": "install", "packages": ["pyzmq>=23"]}
+      ],
+      "references": [],
+      "added_in": "0.1.0",
+      "last_reviewed": "2026-12-01"
+    }
+  ]
+}

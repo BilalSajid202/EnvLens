@@ -1,0 +1,56 @@
+name: EnvLens
+description: Check Python environments, imports and manifests; upload findings to GitHub code scanning (SARIF).
+branding:
+  icon: search
+  color: blue
+
+inputs:
+  path:
+    description: Project folder to scan.
+    default: "."
+  python:
+    description: Interpreter to check (default: the Python on PATH after your setup steps).
+    default: ""
+  fail-on:
+    description: error | warning | info | never
+    default: error
+  upload-sarif:
+    description: Upload results to GitHub code scanning.
+    default: "true"
+  version:
+    description: EnvLens version to install.
+    default: "1.*"
+
+runs:
+  using: composite
+  steps:
+    - name: Install EnvLens
+      shell: bash
+      run: python -m pip install --disable-pip-version-check -q "envlens==${{ inputs.version }}"
+    - name: Run EnvLens
+      id: run
+      shell: bash
+      env:
+        ENVLENS_PATH: ${{ inputs.path }}
+        ENVLENS_PYTHON: ${{ inputs.python }}
+        ENVLENS_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        args=(scan "$ENVLENS_PATH" --format sarif --output envlens.sarif --fail-on "$ENVLENS_FAIL_ON")
+        if [ -n "$ENVLENS_PYTHON" ]; then args+=(--python "$ENVLENS_PYTHON"); fi
+        set +e
+        envlens "${args[@]}"
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        envlens scan "$ENVLENS_PATH" --no-color --fail-on never ${ENVLENS_PYTHON:+--python "$ENVLENS_PYTHON"} || true
+    - name: Upload SARIF
+      if: ${{ inputs.upload-sarif == 'true' && always() }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: envlens.sarif
+        category: envlens
+    - name: Fail on findings
+      shell: bash
+      run: |
+        code="${{ steps.run.outputs.exit-code }}"
+        if [ "$code" != "0" ]; then echo "EnvLens exited with $code"; exit "$code"; fi

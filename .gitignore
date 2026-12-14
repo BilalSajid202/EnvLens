@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# EnvLens artefacts
+envlens-report-*.json
+.envlens-requirements-backup.txt
+
+# Extension
+extension/node_modules/
+extension/dist/
+extension/out/
+extension/out-test/
+extension/*.vsix
+
+# Editors / OS
+.idea/
+.DS_Store
+Thumbs.db
