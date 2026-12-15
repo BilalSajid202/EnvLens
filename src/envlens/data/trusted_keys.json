@@ -1,0 +1,5 @@
+{
+  "schema": "envlens.trusted-keys/1",
+  "about": "Ed25519 public keys allowed to sign online rule-pack updates (FR-RULE-005). Add the release key with: python scripts/rulepack_sign.py keygen. Empty means online updates are unavailable and bundled rules are always used.",
+  "keys": []
+}

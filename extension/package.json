@@ -5,18 +5,53 @@
   "version": "1.0.0",
   "publisher": "envlens",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/envlens/envlens" },
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Linters", "Data Science", "Notebooks", "Programming Languages"],
-  "keywords": ["python", "jupyter", "venv", "conda", "uv", "kernel", "pip", "environment"],
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1F4E8C",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "homepage": "https://github.com/BilalSajid202/EnvLens#readme",
+  "bugs": {
+    "url": "https://github.com/BilalSajid202/EnvLens/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BilalSajid202/EnvLens.git",
+    "directory": "extension"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Linters",
+    "Data Science",
+    "Notebooks",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "python",
+    "jupyter",
+    "venv",
+    "conda",
+    "uv",
+    "kernel",
+    "pip",
+    "environment"
+  ],
   "main": "./dist/extension.js",
   "l10n": "./l10n",
-  "extensionKind": ["workspace"],
+  "extensionKind": [
+    "workspace"
+  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
       "description": "In Restricted Mode EnvLens only reads files. It does not start any Python interpreter and offers no fixes.",
-      "restrictedConfigurations": ["envlens.engine.pythonPath", "envlens.deepChecks"]
+      "restrictedConfigurations": [
+        "envlens.engine.pythonPath",
+        "envlens.deepChecks"
+      ]
     },
     "virtualWorkspaces": {
       "supported": false,
@@ -32,50 +67,239 @@
   ],
   "contributes": {
     "commands": [
-      { "command": "envlens.checkCurrent", "title": "%envlens.checkCurrent%", "category": "EnvLens" },
-      { "command": "envlens.scanWorkspace", "title": "%envlens.scanWorkspace%", "category": "EnvLens" },
-      { "command": "envlens.showReport", "title": "%envlens.showReport%", "category": "EnvLens" },
-      { "command": "envlens.fixAll", "title": "%envlens.fixAll%", "category": "EnvLens" },
-      { "command": "envlens.createEnvironment", "title": "%envlens.createEnvironment%", "category": "EnvLens" },
-      { "command": "envlens.listKernels", "title": "%envlens.listKernels%", "category": "EnvLens" },
-      { "command": "envlens.pruneKernels", "title": "%envlens.pruneKernels%", "category": "EnvLens" },
-      { "command": "envlens.explain", "title": "%envlens.explain%", "category": "EnvLens" },
-      { "command": "envlens.copyRedactedReport", "title": "%envlens.copyRedactedReport%", "category": "EnvLens" },
-      { "command": "envlens.demo", "title": "%envlens.demo%", "category": "EnvLens" },
-      { "command": "envlens.showLogs", "title": "%envlens.showLogs%", "category": "EnvLens" },
-      { "command": "envlens.restartEngine", "title": "%envlens.restartEngine%", "category": "EnvLens" }
+      {
+        "command": "envlens.checkCurrent",
+        "title": "%envlens.checkCurrent%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.scanWorkspace",
+        "title": "%envlens.scanWorkspace%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.showReport",
+        "title": "%envlens.showReport%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.fixAll",
+        "title": "%envlens.fixAll%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.createEnvironment",
+        "title": "%envlens.createEnvironment%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.listKernels",
+        "title": "%envlens.listKernels%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.pruneKernels",
+        "title": "%envlens.pruneKernels%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.explain",
+        "title": "%envlens.explain%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.copyRedactedReport",
+        "title": "%envlens.copyRedactedReport%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.demo",
+        "title": "%envlens.demo%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.showLogs",
+        "title": "%envlens.showLogs%",
+        "category": "EnvLens"
+      },
+      {
+        "command": "envlens.restartEngine",
+        "title": "%envlens.restartEngine%",
+        "category": "EnvLens"
+      }
     ],
     "configuration": {
       "title": "EnvLens",
       "properties": {
-        "envlens.enable": { "type": "boolean", "default": true, "scope": "resource", "markdownDescription": "Enable EnvLens checks for this folder." },
+        "envlens.enable": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Enable EnvLens checks for this folder."
+        },
         "envlens.checkOn": {
-          "type": "array", "scope": "resource",
-          "items": { "type": "string", "enum": ["open", "save", "kernelChange", "interpreterChange", "manifestChange", "terminalInstall"] },
-          "default": ["open", "save", "kernelChange", "interpreterChange", "manifestChange", "terminalInstall"],
+          "type": "array",
+          "scope": "resource",
+          "items": {
+            "type": "string",
+            "enum": [
+              "open",
+              "save",
+              "kernelChange",
+              "interpreterChange",
+              "manifestChange",
+              "terminalInstall"
+            ]
+          },
+          "default": [
+            "open",
+            "save",
+            "kernelChange",
+            "interpreterChange",
+            "manifestChange",
+            "terminalInstall"
+          ],
           "markdownDescription": "Events that trigger a check."
         },
-        "envlens.pythonFiles.enabled": { "type": "boolean", "default": true, "scope": "resource", "markdownDescription": "Check `.py` files." },
-        "envlens.notebooks.enabled": { "type": "boolean", "default": true, "scope": "resource", "markdownDescription": "Check Jupyter notebooks." },
+        "envlens.pythonFiles.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Check `.py` files."
+        },
+        "envlens.notebooks.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Check Jupyter notebooks."
+        },
         "envlens.importDiagnostics": {
-          "type": "string", "enum": ["off", "openFiles", "workspace"], "default": "openFiles", "scope": "resource",
+          "type": "string",
+          "enum": [
+            "off",
+            "openFiles",
+            "workspace"
+          ],
+          "default": "openFiles",
+          "scope": "resource",
           "markdownDescription": "Where to show import problems (EL301…) as squiggles: `off`, only `openFiles`, or the whole `workspace` (runs a scan)."
         },
         "envlens.severityOverrides": {
-          "type": "object", "default": {}, "scope": "resource",
-          "additionalProperties": { "type": "string", "enum": ["error", "warning", "info"] },
+          "type": "object",
+          "default": {},
+          "scope": "resource",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
           "markdownDescription": "Change the severity of finding IDs, e.g. `{ \"EL302\": \"info\" }`."
         },
-        "envlens.ignore": { "type": "array", "items": { "type": "string" }, "default": [], "scope": "resource", "markdownDescription": "Finding IDs (or prefixes) to hide." },
-        "envlens.deepChecks": { "type": "boolean", "default": false, "scope": "resource", "markdownDescription": "Test-import compiled packages (NumPy, pandas, …) in an isolated process. Off by default because it runs third-party code." },
-        "envlens.engine.pythonPath": { "type": "string", "default": "", "scope": "machine-overridable", "markdownDescription": "Python 3.8+ used to run the EnvLens engine. Empty = choose automatically." },
-        "envlens.engine.timeoutSeconds": { "type": "number", "default": 10, "minimum": 2, "maximum": 120, "scope": "machine-overridable", "markdownDescription": "Timeout for inspecting one interpreter." },
-        "envlens.fix.confirm": { "type": "string", "enum": ["always", "perSession"], "default": "always", "scope": "application", "markdownDescription": "Ask before every fix, or once per session." },
-        "envlens.fix.preferManager": { "type": "string", "enum": ["auto", "pip", "uv", "conda", "poetry", "pdm"], "default": "auto", "scope": "resource", "markdownDescription": "Package manager used for fixes." },
-        "envlens.notifications": { "type": "string", "enum": ["smart", "statusBarOnly", "off"], "default": "smart", "scope": "resource", "markdownDescription": "`smart`: at most one notification per 10 minutes per workspace." },
-        "envlens.log.level": { "type": "string", "enum": ["error", "warn", "info", "debug"], "default": "warn", "scope": "application", "markdownDescription": "Output channel log level." },
-        "envlens.log.showPaths": { "type": "boolean", "default": false, "scope": "application", "markdownDescription": "Show full paths in logs (they are redacted by default)." },
-        "envlens.telemetry.enabled": { "type": "boolean", "default": false, "scope": "application", "markdownDescription": "Reserved for an opt-in feature in a later release. EnvLens sends no data." }
+        "envlens.ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "Finding IDs (or prefixes) to hide."
+        },
+        "envlens.deepChecks": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "markdownDescription": "Test-import compiled packages (NumPy, pandas, …) in an isolated process. Off by default because it runs third-party code."
+        },
+        "envlens.engine.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Python 3.8+ used to run the EnvLens engine. Empty = choose automatically."
+        },
+        "envlens.engine.timeoutSeconds": {
+          "type": "number",
+          "default": 10,
+          "minimum": 2,
+          "maximum": 120,
+          "scope": "machine-overridable",
+          "markdownDescription": "Timeout for inspecting one interpreter."
+        },
+        "envlens.fix.confirm": {
+          "type": "string",
+          "enum": [
+            "always",
+            "perSession"
+          ],
+          "default": "always",
+          "scope": "application",
+          "markdownDescription": "Ask before every fix, or once per session."
+        },
+        "envlens.fix.preferManager": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "pip",
+            "uv",
+            "conda",
+            "poetry",
+            "pdm"
+          ],
+          "default": "auto",
+          "scope": "resource",
+          "markdownDescription": "Package manager used for fixes."
+        },
+        "envlens.notifications": {
+          "type": "string",
+          "enum": [
+            "smart",
+            "statusBarOnly",
+            "off"
+          ],
+          "default": "smart",
+          "scope": "resource",
+          "markdownDescription": "`smart`: at most one notification per 10 minutes per workspace."
+        },
+        "envlens.log.level": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warn",
+            "info",
+            "debug"
+          ],
+          "default": "warn",
+          "scope": "application",
+          "markdownDescription": "Output channel log level."
+        },
+        "envlens.log.showPaths": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "markdownDescription": "Show full paths in logs (they are redacted by default)."
+        },
+        "envlens.telemetry.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "tags": [
+            "telemetry",
+            "usesOnlineServices"
+          ],
+          "markdownDescription": "Send anonymous usage data (finding IDs, counts, durations, versions — never paths, names or code). Off by default. Also requires VS Code telemetry to be on and `#envlens.telemetry.endpoint#` to be set. Fields are listed in docs/telemetry.md."
+        },
+        "envlens.telemetry.endpoint": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "tags": [
+            "telemetry",
+            "usesOnlineServices"
+          ],
+          "markdownDescription": "HTTPS URL that receives telemetry events when `#envlens.telemetry.enabled#` is on. Empty = nothing is sent."
+        }
       }
     }
   },
@@ -84,13 +308,18 @@
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit -p .",
-    "test:unit": "node esbuild.mjs --tests && node --test \"out-test/**/*.test.js\"",
-    "package": "vsce package"
+    "test:unit": "node esbuild.mjs --tests && node scripts/run-unit-tests.mjs",
+    "package": "vsce package",
+    "test:integration": "node esbuild.mjs && node esbuild.mjs --integration && node out-integration/runTest.js"
   },
   "devDependencies": {
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^20.11.0",
     "@types/vscode": "1.90.0",
+    "@vscode/test-electron": "^2.5.2",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.24.0",
+    "jsdom": "^25.0.1",
     "typescript": "^5.6.0"
   }
 }

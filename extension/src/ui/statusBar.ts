@@ -60,6 +60,10 @@ export class StatusBar implements vscode.Disposable {
     }
   }
 
+  get text(): string {
+    return this.item.text;
+  }
+
   dispose(): void {
     this.item.dispose();
   }

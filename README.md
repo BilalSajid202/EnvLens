@@ -147,7 +147,12 @@ docs/                 architecture, findings, configuration, rule authoring, pro
 
 ```bash
 python -m unittest discover -s tests -t .        # Python tests (no dependencies needed)
+python scripts/real_env_checks.py                # real venvs with injected faults
+python scripts/bench.py                          # performance budgets (SRS §6.1)
+python scripts/corpus.py synthetic               # false-positive rate (NFR-REL-003)
+sh scripts/remote_matrix.sh                      # same suite in Debian + Alpine containers
 cd extension && npm ci && npm run typecheck && npm run test:unit && npm run build
+npm run test:integration                         # real VS Code (set VSCODE_EXECUTABLE to use a local install)
 ```
 
 Requirements traceability: [EnvLens_SRS.md](EnvLens_SRS.md) and

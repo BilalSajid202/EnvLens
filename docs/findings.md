@@ -62,6 +62,7 @@
 | [EL910](#el910) | warning | Package information for an installed package is damaged. |
 | [EL920](#el920) | warning | A rule in a rule pack is invalid and was skipped. |
 | [EL921](#el921) | warning | A rule pack needs a newer EnvLens. |
+| [EL922](#el922) | info | The downloaded rule pack could not be used; bundled rules were used. |
 | [EL930](#el930) | error | A fix step failed. |
 | [EL931](#el931) | warning | The fix was cancelled. |
 | [EL932](#el932) | warning | A fix precondition failed; nothing was changed. |
@@ -664,6 +665,14 @@ Run 'envlens rules validate FILE' for the exact field that is wrong.
 The rule file uses a schema this version doesn't understand, so the bundled rules were used.
 
 Upgrade EnvLens or use a rule file written for this version.
+
+## EL922
+
+**The downloaded rule pack could not be used; bundled rules were used.** (info)
+
+Online rule updates are on, but the stored pack is missing, unsigned, tampered with, invalid or not newer.
+
+Run 'envlens rules update' to fetch and verify the latest signed rule pack. Packs that fail signature or schema checks are never used.
 
 ## EL930
 

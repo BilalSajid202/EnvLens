@@ -128,3 +128,18 @@ class StaticTests(TempDirTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScrubbedEnvTests(unittest.TestCase):
+    def test_os_essentials_survive_a_minimal_caller_environment(self):
+        from envlens.inspect.probe import scrubbed_env
+
+        env = scrubbed_env({"PATH": "", "PYTHONPATH": "/evil"})
+        self.assertNotIn("PYTHONPATH", env)
+        self.assertEqual(env["PATH"], "")
+        if sys.platform == "win32":
+            self.assertIn("SYSTEMROOT", {k.upper() for k in env})
+
+    def test_probe_succeeds_with_minimal_environment(self):
+        r = run_probe(sys.executable, timeout=30, environ={"PATH": ""})
+        self.assertTrue(r.ok, r.error + r.detail)

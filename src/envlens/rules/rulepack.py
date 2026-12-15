@@ -168,8 +168,18 @@ def validate_pack(data: Any) -> List[RuleError]:
     return errors
 
 
-def load_rulepack(local_files: Optional[List[str]] = None, base_dir: str = ".") -> RulePack:
+def load_rulepack(local_files: Optional[List[str]] = None, base_dir: str = ".", use_updates: bool = False) -> RulePack:
     bundled = load_data("rulepack.json")
+    if use_updates:  # FR-RULE-005: a verified, newer downloaded pack replaces the bundled one
+        from .updates import UpdateError, load_stored
+
+        try:
+            bundled = load_stored()
+        except UpdateError as exc:
+            note = EngineError("EL922", "Using bundled rules: %s" % exc)
+            pack = load_rulepack(local_files, base_dir, use_updates=False)
+            pack.errors.append(note)
+            return pack
     pack = RulePack(version=str(bundled.get("version", "")), import_map=dict(bundled.get("import_map", {})))
     for i, data in enumerate(bundled.get("rules", [])):
         try:

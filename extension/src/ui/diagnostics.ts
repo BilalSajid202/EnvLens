@@ -8,6 +8,9 @@ const SEVERITY: Record<Finding["severity"], vscode.DiagnosticSeverity> = {
   info: vscode.DiagnosticSeverity.Information,
 };
 
+/** Findings governed by envlens.importDiagnostics (per-import problems). */
+const IMPORT_IDS = new Set(["EL301", "EL302", "EL303", "EL396"]);
+
 export interface DiagnosticData {
   finding: Finding;
   runId: string;
@@ -37,7 +40,7 @@ export class Diagnostics implements vscode.Disposable {
       if (finding.suppressed || mode === "off") continue;
       const uri = this.targetUri(finding);
       if (!uri) continue;
-      if (mode === "openFiles" && finding.id.startsWith("EL30") && !this.isOpen(uri)) continue;
+      if (mode === "openFiles" && IMPORT_IDS.has(finding.id) && !this.isOpen(uri)) continue;
       const loc = finding.location!;
       const start = new vscode.Position(Math.max(0, loc.line - 1), Math.max(0, loc.column));
       const end = new vscode.Position(Math.max(0, (loc.end_line || loc.line) - 1), Math.max(loc.column, loc.end_column || 0));

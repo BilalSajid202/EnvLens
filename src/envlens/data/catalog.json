@@ -465,6 +465,14 @@
       "after": "",
       "long": "Upgrade EnvLens or use a rule file written for this version."
     },
+    "EL922": {
+      "title": "The downloaded rule pack could not be used; bundled rules were used.",
+      "severity": "info",
+      "explain": "Online rule updates are on, but the stored pack is missing, unsigned, tampered with, invalid or not newer.",
+      "sign": "",
+      "after": "",
+      "long": "Run 'envlens rules update' to fetch and verify the latest signed rule pack. Packs that fail signature or schema checks are never used."
+    },
     "EL930": {"title": "A fix step failed.", "severity": "error", "explain": "The command did not succeed. EnvLens stopped and did not run later steps.", "sign": "", "after": "", "long": "Read the error lines shown. The undo command restores the previous package versions."},
     "EL931": {"title": "The fix was cancelled.", "severity": "warning", "explain": "You stopped the fix. Steps already completed stay applied.", "sign": "", "after": "", "long": "Use the undo command shown to return to the previous state."},
     "EL932": {"title": "A fix precondition failed; nothing was changed.", "severity": "warning", "explain": "EnvLens checked the environment before changing it and found a reason to stop.", "sign": "", "after": "", "long": ""},

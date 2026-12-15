@@ -204,3 +204,40 @@ class SafetyAndPathsTests(TempDirTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CorpusRegressionTests(TempDirTestCase):
+    """Bugs found by scripts/corpus.py."""
+
+    def test_local_file_shadowing_an_installed_package(self):
+        from tests.helpers import make_venv as mk
+
+        exe = mk(self.tmp, dists={"numpy": "1.26.4"})
+        write(self.path("numpy.py"), "")
+        write(self.path("calc.py"), "import numpy\n")
+        from envlens.engine import scan
+
+        report = scan(self.tmp, EngineOptions(pythons=[exe], static=True, use_cache=False, environ={"PATH": ""}))
+        el304 = [f for f in report.findings if f.id == "EL304"]
+        self.assertEqual([f.data["module"] for f in el304], ["numpy"])
+
+    def test_broken_pyproject_is_a_manifest_issue_not_a_config_error(self):
+        exe = make_venv(self.tmp)
+        write(self.path("pyproject.toml"), "[project\nname = 1\n")
+        code, out, _ = run_cli("check", self.tmp, "--static", "--python", exe, "--format", "json")
+        self.assertNotEqual(code, 2)
+        found = {f["id"] for f in json.loads(out)["findings"]}
+        self.assertIn("EL393", found)
+        self.assertNotIn("EL394", found)
+
+    def test_package_submodules_and_namespace_dirs_do_not_shadow(self):
+        exe = make_venv(self.tmp)
+        write(self.path("mypkg", "__init__.py"), "")
+        write(self.path("mypkg", "types.py"), "import types\n")  # imported as mypkg.types
+        write(self.path("mypkg", "json.py"), "import json\n")
+        write(self.path("tests", "typing", "check_x.py"), "import typing\n")  # namespace dir
+        write(self.path("tests", "test_a.py"), "import typing\n")
+        from envlens.engine import scan
+
+        report = scan(self.tmp, EngineOptions(pythons=[exe], static=True, use_cache=False, environ={"PATH": ""}))
+        self.assertEqual([f for f in report.findings if f.id == "EL304"], [])

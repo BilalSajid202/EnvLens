@@ -38,6 +38,7 @@ class Config:
     project_env: str = ""
     manager: str = "auto"
     max_files: int = 5000
+    rule_updates: bool = False  # FR-RULE-005: use a downloaded, signature-verified rule pack
     # Provenance and problems, not user keys.
     sources: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
@@ -84,7 +85,7 @@ def _coerce_scalar(key: str, value: Any) -> Any:
         if value not in FAIL_ON:
             raise TypeError("fail_on must be one of %s" % ", ".join(FAIL_ON))
         return value
-    if key == "deep":
+    if key in ("deep", "rule_updates"):
         if not isinstance(value, bool):
             raise TypeError("expected true or false")
         return value
@@ -154,12 +155,14 @@ def load_config(
     """
     cfg = Config(base_dir=root)
 
-    def layer(path: str, extract: Any = None, origin: str = "") -> None:
+    def layer(path: str, extract: Any = None, origin: str = "", manifest: bool = False) -> None:
         if not os.path.isfile(path):
             return
         try:
             data = _load_toml(path)
         except ConfigError as exc:
+            if manifest:
+                return  # a broken pyproject.toml is a manifest problem (EL393, FR-MAN-007), not a config error
             if strict:
                 raise
             cfg.warnings.append("%s (EL394)" % exc)
@@ -177,7 +180,7 @@ def load_config(
             return tool["envlens"]  # type: ignore[no-any-return]
         return {}
 
-    layer(os.path.join(root, "pyproject.toml"), from_pyproject, "pyproject.toml [tool.envlens]")
+    layer(os.path.join(root, "pyproject.toml"), from_pyproject, "pyproject.toml [tool.envlens]", manifest=True)
     layer(os.path.join(root, "envlens.toml"), origin="envlens.toml")
     if explicit:
         if not os.path.isfile(explicit):

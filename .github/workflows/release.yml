@@ -1,0 +1,72 @@
+name: Release
+
+# Push a tag like v1.0.0 to release. Each publish step is skipped unless its secret is configured:
+#   VSCE_PAT  - Azure DevOps token with Marketplace "Manage" scope (VS Code Marketplace)
+#   OVSX_PAT  - Open VSX access token (Cursor, Windsurf, VSCodium, ...)
+# PyPI uses Trusted Publishing (no token); enable it by setting the repository variable PUBLISH_PYPI=true.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    env:
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tag matches extension version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "v$version" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != package.json v$version"; exit 1; }
+      - run: npm ci || npm install
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: xvfb-run -a npm run test:integration
+      - name: Package
+        run: npx --yes @vscode/vsce package -o envlens.vsix
+      - name: Publish to VS Code Marketplace
+        if: env.VSCE_PAT != ''
+        run: npx --yes @vscode/vsce publish --packagePath envlens.vsix -p "$VSCE_PAT"
+      - name: Publish to Open VSX
+        if: env.OVSX_PAT != ''
+        run: npx --yes ovsx publish envlens.vsix -p "$OVSX_PAT"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: envlens-vsix
+          path: extension/envlens.vsix
+      - name: GitHub Release with the VSIX
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" envlens.vsix --title "EnvLens $GITHUB_REF_NAME" --notes-file CHANGELOG.md --verify-tag
+
+  pypi:
+    # CLI package `envlens` (Trusted Publishing: configure it once on pypi.org, then set PUBLISH_PYPI=true).
+    if: vars.PUBLISH_PYPI == 'true' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build && python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1

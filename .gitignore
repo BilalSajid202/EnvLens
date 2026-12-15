@@ -27,3 +27,5 @@ extension/*.vsix
 .idea/
 .DS_Store
 Thumbs.db
+extension/out-integration/
+extension/.vscode-test/

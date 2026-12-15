@@ -33,6 +33,7 @@ parsed makes the CLI exit with code `2`; the extension falls back to defaults.
 | `project_env` | path | auto | Force the project environment |
 | `manager` | `auto`/`pip`/`uv`/`conda`/`poetry`/`pdm`/`pixi` | `auto` | Force the fix manager |
 | `max_files` | int | `5000` | Scan limit (EL391 when reached) |
+| `rule_updates` | bool | `false` | Use a rule pack downloaded with `envlens rules update` (signature re-verified on every run; see architecture.md) |
 
 Default-off findings: **EL306** (declared but never imported) and **EL396** (dynamic import). Enable
 them with `select`.

@@ -1,0 +1,36 @@
+name: Validation corpus
+
+# The 200-project public corpus (NFR-REL-003). Weekly, or on demand. With "install", every project
+# is pip-installed into its own venv so import checks can be judged too (slow: hours).
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      install:
+        description: "pip install each project (enables import-check triage)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Scan public projects
+        run: |
+          args="--jobs 8 --json corpus-public.json"
+          if [ "${{ inputs.install }}" = "true" ]; then args="$args --install"; fi
+          python scripts/corpus.py public $args
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: corpus-public
+          path: corpus-public.json

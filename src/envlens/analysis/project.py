@@ -101,8 +101,12 @@ def walk_project(
     return result
 
 
-def _module_names_in(directory: str) -> Dict[str, str]:
-    """Top-level importable names defined in ``directory`` -> path."""
+def _module_names_in(directory: str, regular_only: bool = False) -> Dict[str, str]:
+    """Top-level importable names defined in ``directory`` -> path.
+
+    With ``regular_only``, namespace directories (no ``__init__.py``) are left out: the import
+    system keeps searching past them, so they can never shadow another module.
+    """
     names: Dict[str, str] = {}
     try:
         entries = sorted(os.listdir(directory))
@@ -115,7 +119,9 @@ def _module_names_in(directory: str) -> Dict[str, str]:
             if _IDENT.match(stem):
                 names[stem] = path
         elif os.path.isdir(path) and _IDENT.match(entry) and entry not in SKIP_DIRS:
-            if os.path.isfile(os.path.join(path, "__init__.py")) or _has_python(path):
+            if os.path.isfile(os.path.join(path, "__init__.py")):
+                names[entry] = path
+            elif not regular_only and _has_python(path):
                 names[entry] = path
     return names
 
@@ -138,6 +144,19 @@ class FirstParty:
         for names in self.roots.values():
             out.update(names)
         out.update(_module_names_in(file_dir))  # the script's own folder is sys.path[0]
+        return out
+
+    def shadowing_names(self, file_dirs: List[str]) -> Dict[str, str]:
+        """Names that can hide another module (EL304): regular modules/packages at the import roots,
+        plus those in the folder of each *script*. A folder that is itself a package is never on
+        sys.path (its files are imported as ``pkg.mod``), so its contents cannot shadow anything."""
+        out: Dict[str, str] = {}
+        for directory in self.roots:
+            out.update(_module_names_in(directory, regular_only=True))
+        for file_dir in sorted(set(file_dirs)):
+            if not os.path.isfile(os.path.join(file_dir, "__init__.py")):
+                for name, path in _module_names_in(file_dir, regular_only=True).items():
+                    out.setdefault(name, path)
         return out
 
     def all_names(self) -> Dict[str, str]:

@@ -33,10 +33,27 @@ def _text(value):
     return value
 
 
-def _read(path, limit=4 * 1024 * 1024):
+def _read(path, limit=4 * 1024 * 1024, headers_only=False):
+    """Read a text file, capped at ``limit``. ``read(n)`` allocates ``n`` bytes up front, so we
+    ask for the real size (huge per-file cost on Windows otherwise). With ``headers_only``,
+    stop at the first blank line (RFC 822 metadata headers)."""
     handle = open(path, "rb")
     try:
-        data = handle.read(limit)
+        size = min(os.fstat(handle.fileno()).st_size, limit)
+        if headers_only and size > 16384:
+            chunks = []
+            read = 0
+            while read < size:
+                chunk = handle.read(16384)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                read += len(chunk)
+                if b"\n\n" in chunk or b"\r\n\r\n" in chunk:
+                    break
+            data = b"".join(chunks)
+        else:
+            data = handle.read(size)
     finally:
         handle.close()
     return data.decode("utf-8", "replace")
@@ -91,7 +108,7 @@ def read_distribution(meta_dir):
     meta_file = os.path.join(meta_dir, "PKG-INFO" if is_egg else "METADATA")
     if is_egg and os.path.isfile(meta_dir):
         meta_file = meta_dir  # legacy single-file egg-info
-    headers = _parse_headers(_read(meta_file))
+    headers = _parse_headers(_read(meta_file, headers_only=True))
     name = (headers.get("name") or [""])[0]
     version = (headers.get("version") or [""])[0]
     if not name or not version:

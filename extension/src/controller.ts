@@ -32,6 +32,8 @@ export class Controller implements vscode.Disposable {
   private readonly throttle = new Throttle();
   private engineReady: Promise<boolean> | undefined;
   private lastActivity = Date.now();
+  /** Called after each successful check (used for opt-in telemetry). */
+  onReport: ((report: Report, durationMs: number) => void) | undefined;
 
   constructor(
     private readonly context: vscode.ExtensionContext,
@@ -139,9 +141,11 @@ export class Controller implements vscode.Disposable {
     const seq = this.sequencer.begin(key);
     this.statusBar.checking();
     try {
+      const started = Date.now();
       const report = await this.execute(req, cts.token);
       if (!report || !this.sequencer.isLatest(key, seq) || cts.token.isCancellationRequested) return undefined;
       this.apply(req, report);
+      this.onReport?.(report, Date.now() - started);
       return report;
     } catch (e) {
       if (e instanceof RpcError && e.code === -32800) return undefined; // cancelled

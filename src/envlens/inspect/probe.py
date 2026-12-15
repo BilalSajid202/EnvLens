@@ -94,9 +94,16 @@ def data_env(environ: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     return {k: v for k, v in environ.items() if k.upper().startswith(_DATA_ENV_PREFIXES)}
 
 
+#: Without these, Windows interpreters can fail or hang at start-up (e.g. no SYSTEMROOT).
+_OS_ESSENTIAL = {"SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE"}
+
+
 def scrubbed_env(environ: Optional[Dict[str, str]] = None) -> Dict[str, str]:
-    environ = dict(os.environ if environ is None else environ)
-    env = {k: v for k, v in environ.items() if k.upper() in _KEEP_ENV}
+    # OS-essential variables always come from the real process environment; everything else
+    # (notably PATH) from the caller's view of the environment.
+    env = {k: v for k, v in os.environ.items() if k.upper() in _OS_ESSENTIAL}
+    source = dict(os.environ if environ is None else environ)
+    env.update({k: v for k, v in source.items() if k.upper() in _KEEP_ENV})
     env["PYTHONIOENCODING"] = "utf-8"  # ignored under -I; harmless for 2.7 (-E not used there)
     env["PYTHONUTF8"] = "1"
     return env

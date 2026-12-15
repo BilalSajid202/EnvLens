@@ -1,0 +1,5 @@
+{
+  "schema": "envlens.triage/1",
+  "about": "Human verdicts for public-corpus findings: fingerprint -> \"tp\" (true positive) or \"fp\" (false positive). Fingerprints come from scripts/corpus.py public output.",
+  "verdicts": {}
+}

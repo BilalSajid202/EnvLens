@@ -117,9 +117,10 @@ class ImportChecker:
         seen: Set[Tuple[str, int]] = set()
         for ref in imports.imports:
             top = ref.top
+            # Record first, so shadowing (EL304) sees imports of names a local file hides.
+            self.used_imports.setdefault(top, []).append(_location(src, ref.line, ref.column, ref.end_column))
             if top in fp:
                 continue
-            self.used_imports.setdefault(top, []).append(_location(src, ref.line, ref.column, ref.end_column))
             if top in stdlib:
                 continue
             if top in self.known_stdlib and top not in importable:
@@ -212,11 +213,9 @@ class ImportChecker:
                     installed.setdefault(top, dist.name)
                 if dist.editable:
                     own.update(dist.top_level)
-        names: Dict[str, str] = self.ctx.first_party.all_names()
-        for src in self.ctx.sources:
-            if not src.notebook:
-                for name, path in self.ctx.first_party.names_for(os.path.dirname(src.path)).items():
-                    names.setdefault(name, path)
+        names = self.ctx.first_party.shadowing_names(
+            [os.path.dirname(src.path) for src in self.ctx.sources if not src.notebook]
+        )
         for name, path in sorted(names.items()):
             if name in own or name.startswith("_") or name in ("__main__", "setup", "conftest"):
                 continue

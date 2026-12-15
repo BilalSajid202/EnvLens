@@ -55,7 +55,7 @@ _GLOBAL_DEFAULTS: Dict[str, Any] = {
     "fail_on": None,
     "deep": None,
     "static": False,
-    "offline": True,
+    "offline": False,
     "timeout": None,
     "config": None,
     "no_color": False,
@@ -81,7 +81,7 @@ def _global_flags() -> argparse.ArgumentParser:
     g.add_argument("--fail-on", choices=("error", "warning", "info", "never"))
     g.add_argument("--deep", action="store_true", help="test-import compiled packages (opt-in)")
     g.add_argument("--static", action="store_true", help="never start the target interpreter")
-    g.add_argument("--offline", action="store_true", help="forbid network access (always on)")
+    g.add_argument("--offline", action="store_true", help="refuse any network access (only 'rules update' uses it)")
     g.add_argument("--timeout", type=float, metavar="SECONDS", help="per-probe timeout (default 10)")
     g.add_argument("--config", metavar="FILE", help="explicit config file")
     g.add_argument("--no-color", action="store_true")
@@ -136,6 +136,7 @@ def build_parser() -> argparse.ArgumentParser:
     rsub.add_parser("list", parents=[common])
     rs = rsub.add_parser("show", parents=[common])
     rs.add_argument("id")
+    rsub.add_parser("update", parents=[common], help="download and verify a newer signed rule pack (opt-in)")
     rv = rsub.add_parser("validate", parents=[common])
     rv.add_argument("file")
     p = cmd("serve", "JSON-RPC server for editor integration (not for humans).")
@@ -472,6 +473,20 @@ def cmd_rules(args: argparse.Namespace) -> int:
         if not errors:
             print("%s: OK (%d rules)" % (args.file, len(data.get("rules", []))))
         return EXIT_FINDINGS if errors else EXIT_OK
+    if action == "update":
+        from .rules.updates import UpdateError, download
+
+        if args.offline:
+            print("Refusing to download rules with --offline.", file=sys.stderr)
+            return EXIT_USAGE
+        try:
+            result = download()
+        except UpdateError as exc:
+            print("Rule update not applied: %s. Bundled rules stay in use." % exc, file=sys.stderr)
+            return EXIT_FINDINGS
+        print("Rule pack %s verified (key %s) and saved to %s." % (result.version, result.key_id, result.path))
+        print("Enable it with rule_updates = true in [tool.envlens] or your user config.")
+        return EXIT_OK
     pack = load_rulepack()
     if action == "show":
         rule = pack.rule(args.id.upper())

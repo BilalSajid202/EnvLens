@@ -138,24 +138,7 @@ class Engine:
             self.project_ref = self.registry.add(project[0], self._env_name(project[0]))
             self.hints.append(ContextHint("RC-PROJECT", project[0], project[1]))
 
-        # Editor-provided contexts win; the CLI infers what it can.
-        for cid, python in sorted(self.options.hints.items()):
-            if python:
-                self.registry.add(python, self._env_name(python))
-                self.hints.append(ContextHint(cid, python, "editor"))
-        if not self.options.editor:
-            for python in self.options.pythons:
-                self.registry.add(python, self._env_name(python))
-                self.hints.append(ContextHint("RC-CLI", python, "--python"))
-            if not self.options.pythons:
-                cli = self._cli_default(project[0] if project else None)
-                if cli:
-                    self.registry.add(cli.python, self._env_name(cli.python or ""))
-                    self.hints.append(cli)
-            settings = vscode_settings_interpreter(self.root)
-            if settings and "RC-RUN" not in self.options.hints:
-                self.registry.add(settings.python, self._env_name(settings.python or ""))
-                self.hints.append(settings)
+        self._run_contexts(project[0] if project else None)
         term = terminal_context(self.environ) if "RC-TERM" not in self.options.hints else None
         if term and (self.options.editor or any(h.context == "RC-RUN" for h in self.hints)):
             self.registry.add(term.python)
@@ -165,6 +148,39 @@ class Engine:
             self.hints.append(dbg)
         self._phase("discover", start)
         return {"managers": ws.managers, "workspace": ws}
+
+    def _run_contexts(self, project_python: Optional[str]) -> None:
+        """RC-RUN / RC-CLI: editor hints win; the CLI (or an editor without the Python extension)
+        infers what it can (FR-VSC-004)."""
+        for cid, python in sorted(self.options.hints.items()):
+            if python:
+                self.registry.add(python, self._env_name(python))
+                self.hints.append(ContextHint(cid, python, "editor"))
+        if not self.options.editor:
+            for python in self.options.pythons:
+                self.registry.add(python, self._env_name(python))
+                self.hints.append(ContextHint("RC-CLI", python, "--python"))
+            if not self.options.pythons:
+                cli = self._cli_default(project_python)
+                if cli:
+                    self.registry.add(cli.python, self._env_name(cli.python or ""))
+                    self.hints.append(cli)
+            settings = vscode_settings_interpreter(self.root)
+            if settings and "RC-RUN" not in self.options.hints:
+                self.registry.add(settings.python, self._env_name(settings.python or ""))
+                self.hints.append(settings)
+        elif "RC-RUN" not in self.options.hints and not self.options.pythons:
+            # FR-VSC-004: the editor could not tell us the selected interpreter (Python extension
+            # missing); fall back to our own discovery instead of reporting "no Python".
+            fallback = vscode_settings_interpreter(self.root) or self._cli_default(project_python)
+            if fallback and fallback.python:
+                self.registry.add(fallback.python, self._env_name(fallback.python))
+                self.hints.append(
+                    ContextHint("RC-RUN", fallback.python, "EnvLens discovery: " + fallback.source, confidence="likely")
+                )
+        if self.options.editor:
+            for python in self.options.pythons:
+                self.registry.add(python, self._env_name(python))
 
     def _env_name(self, python: str) -> str:
         if not python:
@@ -316,7 +332,7 @@ class Engine:
     # -- main -----------------------------------------------------------------------------
     def run(self) -> Report:
         total = time.perf_counter()
-        rulepack = load_rulepack(self.config.rules, self.root)
+        rulepack = load_rulepack(self.config.rules, self.root, use_updates=self.config.rule_updates)
         self.errors.extend(rulepack.errors)
         report = Report(
             engine_version=__version__,

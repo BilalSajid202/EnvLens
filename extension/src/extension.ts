@@ -5,6 +5,8 @@ import { Controller } from "./controller";
 import { Log } from "./log";
 import { PythonIntegration } from "./python";
 import { ReportStore } from "./store";
+import { Telemetry } from "./telemetry";
+import { checkEvent, fixEvent } from "./telemetryPayload";
 import { TerminalRunner } from "./terminal";
 import type { FixOutcome, Report } from "./types";
 import { EnvLensCodeActions, ImportHover } from "./ui/codeActions";
@@ -15,18 +17,36 @@ import { redact, renderForShell } from "./util";
 
 const SCENARIOS = ["phantom-venv", "numpy-abi", "missing-ipykernel", "shadowing", "pep668", "wrong-terminal"];
 
-export async function activate(context: vscode.ExtensionContext): Promise<void> {
+/** Handle returned from activate(); used by the integration tests, not a public API. */
+export interface EnvLensTestApi {
+  store: ReportStore;
+  controller: Controller;
+  statusText(): string;
+  /** Wall time of activate() itself (NFR-PERF-005). */
+  activationMs: number;
+}
+
+export async function activate(context: vscode.ExtensionContext): Promise<EnvLensTestApi> {
+  const activationStart = performance.now();
   const log = new Log();
   const python = new PythonIntegration();
   const store = new ReportStore();
   const diagnostics = new Diagnostics();
   const statusBar = new StatusBar();
   const terminal = new TerminalRunner();
+  const telemetry = new Telemetry({
+    extension: String(context.extension.packageJSON.version ?? ""),
+    vscode: vscode.version,
+    platform: process.platform,
+  });
   let sessionConfirmed = false;
 
   const view = new ReportView(context.extensionUri, (msg) => void onWebviewMessage(msg), () => terminal.shell);
   const controller = new Controller(context, log, python, store, diagnostics, statusBar, view);
-  context.subscriptions.push(log, python, diagnostics, statusBar, terminal, view, controller);
+  controller.onReport = (report, ms) => {
+    if (!report.simulated && report.engine_version !== "extension") telemetry.send("check", checkEvent(report, ms, telemetry.versionsInfo));
+  };
+  context.subscriptions.push(log, python, diagnostics, statusBar, terminal, view, controller, telemetry);
 
   void python.activate().then(() => {
     if (!python.available) log.info("Python extension not installed — limited context detection (EL180)");
@@ -107,6 +127,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return afterFix(plan.requires_restart);
     }
     if (!controller.engine) return;
+    const fixStarted = Date.now();
     const outcome = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Notification, title: plan.title, cancellable: true },
       async (progress, token) => {
@@ -119,6 +140,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           { onCancel: (cb) => token.onCancellationRequested(cb) });
       },
     );
+    telemetry.send("fix", fixEvent(plan.finding_ids, outcome, Date.now() - fixStarted, telemetry.versionsInfo));
     if (outcome.status === "ok" || outcome.status === "nothing-to-do") {
       for (const a of outcome.editor_actions ?? []) await runEditorAction(a.action, a.args);
       void vscode.window.showInformationMessage(`EnvLens: ${plan.title} — ${outcome.message || "done"}`);
@@ -350,6 +372,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   if (!vscode.workspace.isTrusted) statusBar.notAnalysed(vscode.l10n.t("Trust this folder to enable full checks."));
   checkActive("startup", 1500);
+  const activationMs = performance.now() - activationStart;
+  log.info(`activated in ${activationMs.toFixed(1)} ms`);
+  return { store, controller, statusText: () => statusBar.text, activationMs };
 }
 
 export function deactivate(): void {

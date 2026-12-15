@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,11 +19,15 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.8", "3.10", "3.12", "3.13", "3.14"]
         exclude:
+          # Python 3.8 (EOL) is no longer published for the current Ubuntu and macOS runner images;
+          # it stays covered on Windows (best effort, C-03).
+          - os: ubuntu-latest
+            python: "3.8"
           - os: macos-latest
             python: "3.8"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
@@ -40,8 +45,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install ruff mypy coverage
@@ -53,33 +58,57 @@ jobs:
           coverage report
 
   real-environments:
-    # Real venv / uv / conda environments with injected faults (SRS §10.1).
+    # Real venvs with injected faults: NumPy ABI break, moved venv, missing base Python, pip
+    # missing/broken, shadowing, PEP 668, uv, and a real end-to-end fix (SRS §10.1).
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -e .
-      - name: NumPy 2 ABI break is detected (EL201)
-        shell: bash
-        run: |
-          python -m venv /tmp/abi
-          PY=/tmp/abi/bin/python; [ -f "$PY" ] || PY=/tmp/abi/Scripts/python.exe
-          "$PY" -m pip install -q "numpy>=2" "pandas==2.1.4" --only-binary=:all: || true
-          envlens check --python "$PY" --format json > report.json || true
-          python -c "import json,sys; ids={f['id'] for f in json.load(open('report.json'))['findings']}; print(ids); sys.exit(0 if 'EL201' in ids or 'EL210' in ids else 1)"
-      - name: Missing ipykernel (EL102) and phantom venv
-        shell: bash
-        run: |
-          mkdir -p /tmp/nbproj && cd /tmp/nbproj && python -m venv .venv
-          printf '{"cells":[],"metadata":{"kernelspec":{"name":"python3","language":"python"}},"nbformat":4,"nbformat_minor":5}' > a.ipynb
-          envlens check . --format json > r.json || true
-          python -c "import json,sys; ids={f['id'] for f in json.load(open('r.json'))['findings']}; print(ids); sys.exit(0 if 'EL102' in ids else 1)"
+      - run: python scripts/real_env_checks.py --json real-env-${{ matrix.os }}.json
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: real-env-${{ matrix.os }}
+          path: real-env-${{ matrix.os }}.json
+
+  remote-containers:
+    # Linux containers (glibc + distro-managed PEP 668 Python, and musl/Alpine): the environments
+    # a remote/dev-container/Codespaces session runs the engine in.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sh scripts/remote_matrix.sh debian:bookworm python:3.12-alpine
+
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Benchmarks against SRS §6.1 budgets (2x slack for shared runners)
+        run: python scripts/bench.py --runs 10 --slack 2.0 --json bench.json
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: bench
+          path: bench.json
+
+  corpus-synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: False-positive rate on 50 student-style projects (NFR-REL-003)
+        run: python scripts/corpus.py synthetic --json corpus-synthetic.json
 
   extension:
     runs-on: ubuntu-latest
@@ -87,16 +116,29 @@ jobs:
       run:
         working-directory: extension
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - run: npm ci || npm install
       - run: npm run typecheck
-      - run: npm run test:unit
+      - name: Unit, accessibility (axe-core) and telemetry-privacy tests
+        run: npm run test:unit
       - run: npm run build
+      - name: Integration tests in a real VS Code (FR-VSC-*)
+        run: xvfb-run -a npm run test:integration
+        env:
+          BENCH_SLACK: "2"
       - run: npx --yes @vscode/vsce package --no-dependencies -o envlens.vsix
-      - uses: actions/upload-artifact@v4
+      - name: VSIX size budget (NFR-PERF-008, 3 MB)
+        run: |
+          size=$(stat -c %s envlens.vsix)
+          echo "VSIX: $size bytes"
+          test "$size" -le 3145728
+      - uses: actions/upload-artifact@v5
         with:
           name: envlens-vsix
           path: extension/envlens.vsix

@@ -98,10 +98,28 @@ VSIX works on every platform (C-06).
 | FR-EDU | `demo.py`, `explain.py` | `test_cli_server.py::test_demo_explain_rules_version` |
 | §8.3 protocol | `server.py`, `extension/src/engine/*` | `test_cli_server.py::ServerTests`, `jsonrpc.test.ts` |
 
-## Not yet covered by automated tests
+## Verification beyond unit tests (§10.1)
 
-These need real editors, machines or networks, and are covered by the CI jobs or release checklist
-rather than unit tests: `@vscode/test-electron` integration tests, remote (WSL/SSH/container)
-matrices, axe-core accessibility runs, performance benchmarks on the reference machine, and the
-200-project false-positive corpus (NFR-REL-003). Online rule updates and telemetry are R2 and are not
-implemented.
+| Level | How | Where |
+|---|---|---|
+| Extension integration | Real VS Code via `@vscode/test-electron`: activation time, commands, diagnostics, quick fixes, suppression, explain, demo, fix guard, engine restart | `extension/src/test/integration/`, `npm run test:integration`; CI under `xvfb-run` |
+| Real environments | Real venvs with injected faults: NumPy 2 ABI break (confirmed by deep mode), moved venv, missing base Python, pip missing/broken, shadowing, PEP 668, uv, and a real end-to-end fix | `scripts/real_env_checks.py`; CI on Windows, macOS, Linux |
+| Remote | The same suite inside Linux containers: Debian (glibc, distro-managed Python) and Alpine (musl). The dev container (`.devcontainer/`) is the Codespaces/remote reference environment | `scripts/remote_matrix.sh`; CI `remote-containers` |
+| Accessibility | axe-core (WCAG 2.1 A/AA + best practice) on every report-view state, with a negative control; text-not-colour and focus checks | `extension/src/test/a11y.test.ts` |
+| Performance | §6.1 budgets on a 300-distribution environment and a 200-file project; activation time; VSIX and wheel size | `scripts/bench.py`, integration suite, CI `performance` and `extension` |
+| Validation corpus | 50 generated student-style projects with exact ground truth; 200 public projects scanned weekly and triaged against `corpus/triage.json` | `scripts/corpus.py`, `.github/workflows/corpus.yml` |
+
+Still manual: a screen-reader pass per release, WSL and SSH sessions specifically (the container
+runs cover the same engine code paths, because the extension runs remotely with `extensionKind:
+workspace`), and triaging new public-corpus findings into `corpus/triage.json`.
+
+## Optional online features (R2)
+
+- **Signed rule updates** (FR-RULE-005): `envlens rules update` downloads `rulepack.json` + `.sig`
+  from one fixed HTTPS URL, verifies an Ed25519 signature (vendored pure-Python RFC 8032
+  implementation, `rules/ed25519.py`) against `data/trusted_keys.json`, validates the schema and
+  requires a newer version. The stored pack is re-verified on every load and used only with
+  `rule_updates = true`. The trusted key list ships empty: maintainers create the release key with
+  `scripts/rulepack_sign.py keygen` and add the public half.
+- **Telemetry** (FR-VSC-021): extension only, off by default, needs VS Code telemetry on, the
+  setting on and an HTTPS endpoint. Fields: [telemetry.md](telemetry.md).

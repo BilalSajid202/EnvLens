@@ -30,9 +30,25 @@ function copyEngine() {
   );
 }
 
-if (args.has("--tests")) {
+if (args.has("--integration")) {
+  // Integration suite runs inside VS Code; the launcher runs in plain Node.
+  await build({
+    entryPoints: {
+      suite: join(here, "src", "test", "integration", "suite.ts"),
+      runTest: join(here, "src", "test", "integration", "runTest.ts"),
+    },
+    outdir: join(here, "out-integration"),
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    target: "node18",
+    external: ["vscode"],
+    sourcemap: "inline",
+  });
+} else if (args.has("--tests")) {
   // Pure modules only (no 'vscode' import) are unit-tested with node:test.
   const entries = readdirSync(join(here, "src", "test")).filter((f) => f.endsWith(".test.ts"));
+  rmSync(join(here, "out-test"), { recursive: true, force: true });
   await build({
     entryPoints: entries.map((f) => join(here, "src", "test", f)),
     outdir: join(here, "out-test"),
@@ -41,6 +57,7 @@ if (args.has("--tests")) {
     format: "cjs",
     target: "node18",
     sourcemap: "inline",
+    external: ["jsdom", "axe-core"],
   });
 } else {
   const options = {
