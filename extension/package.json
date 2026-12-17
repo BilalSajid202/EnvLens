@@ -1,5 +1,5 @@
 {
-  "name": "envlens",
+  "name": "envlens-python",
   "displayName": "EnvLens — Python & Jupyter Environment Doctor",
   "description": "Finds the Python environment problems that break notebooks and scripts — wrong kernel, missing packages, NumPy ABI breaks, shadowed modules — explains them in plain language and fixes them safely.",
   "version": "1.0.0",

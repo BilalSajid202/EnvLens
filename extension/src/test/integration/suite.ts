@@ -45,7 +45,7 @@ function debugState(): string {
 const appUri = () => vscode.Uri.file(path.join(workspace(), "app.py"));
 
 test("activates and returns the test handle", async () => {
-  const ext = vscode.extensions.getExtension<EnvLensTestApi>("envlens.envlens");
+  const ext = vscode.extensions.getExtension<EnvLensTestApi>("envlens.envlens-python");
   assert.ok(ext, "extension not found");
   api = await ext.activate();
   assert.ok(api.store && api.controller);

@@ -53,8 +53,8 @@ npx ovsx publish -p <open-vsx-token>
 
 ```powershell
 cd extension
-npx @vscode/vsce package -o envlens-1.0.0.vsix
-code --install-extension envlens-1.0.0.vsix --force
+npx @vscode/vsce package -o envlens-python-1.0.0.vsix
+code --install-extension envlens-python-1.0.0.vsix --force
 ```
 
-Uninstall with `code --uninstall-extension envlens.envlens`.
+Uninstall with `code --uninstall-extension envlens.envlens-python`.
