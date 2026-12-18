@@ -23,6 +23,12 @@ EnvLens ships as:
 
 ## Quick start
 
+**VS Code extension**: install [EnvLens](https://marketplace.visualstudio.com/items?itemName=envlens.envlens-python)
+from the Marketplace, or run `code --install-extension envlens.envlens-python`. Cursor, Windsurf and
+VSCodium users can install it from [Open VSX](https://open-vsx.org/extension/envlens/envlens-python).
+
+**CLI**:
+
 ```bash
 pip install envlens          # or: uv tool install envlens / pipx install envlens
 envlens check                # check the current folder's run contexts

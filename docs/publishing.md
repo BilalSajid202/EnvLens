@@ -36,7 +36,7 @@ git push origin v1.0.0
 ```
 
 The workflow checks that the tag matches `extension/package.json`, then publishes to every store
-whose secret exists, and attaches `envlens.vsix` to a GitHub Release. For the next version, bump
+whose secret exists, and attaches `envlens-python.vsix` to a GitHub Release. For the next version, bump
 `"version"` in `extension/package.json` (and `src/envlens/_version.py`), update the changelogs,
 commit, and tag again.
 

@@ -132,13 +132,13 @@ jobs:
         run: xvfb-run -a npm run test:integration
         env:
           BENCH_SLACK: "2"
-      - run: npx --yes @vscode/vsce package --no-dependencies -o envlens.vsix
+      - run: npx --yes @vscode/vsce package --no-dependencies -o envlens-python.vsix
       - name: VSIX size budget (NFR-PERF-008, 3 MB)
         run: |
-          size=$(stat -c %s envlens.vsix)
+          size=$(stat -c %s envlens-python.vsix)
           echo "VSIX: $size bytes"
           test "$size" -le 3145728
       - uses: actions/upload-artifact@v5
         with:
           name: envlens-vsix
-          path: extension/envlens.vsix
+          path: extension/envlens-python.vsix
